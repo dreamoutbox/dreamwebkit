@@ -36,6 +36,14 @@ pub enum UserError {
     #[error("token has expired")]
     TokenExpired,
 
+    /// Password reset token has already been consumed.
+    #[error("password reset token has already been used")]
+    ResetTokenAlreadyUsed,
+
+    /// Outbound email delivery failed.
+    #[error("email delivery error: {0}")]
+    EmailDelivery(String),
+
     /// Underlying PostgreSQL failure.
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),

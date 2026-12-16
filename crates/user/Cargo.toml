@@ -12,7 +12,7 @@ categories = ["authentication", "web-programming::http-server"]
 [features]
 default = ["axum"]
 axum = ["dep:axum", "dep:http"]
-smtp = []
+smtp = ["dep:lettre"]
 
 [dependencies]
 argon2.workspace = true
@@ -23,6 +23,7 @@ dreamwebkit-migrate.workspace = true
 hex.workspace = true
 http = { workspace = true, optional = true }
 jsonwebtoken.workspace = true
+lettre = { workspace = true, optional = true }
 serde.workspace = true
 sha2.workspace = true
 sqlx.workspace = true

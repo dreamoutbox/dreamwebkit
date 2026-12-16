@@ -70,13 +70,13 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Tests: set, auth, expired, logout
 - Done when: login, protected route, logout, 401 flow verified in test.
 
-### Phase 7: Forgot / reset password [STATUS: TODO]
+### Phase 7: Forgot / reset password [STATUS: DONE]
 - Goal: pluggable email reset flow.
 - Tasks:
-  - [ ] `EmailSender` trait, `EmailMessage`, `MockEmailSender`
-  - [ ] `SmtpEmailSender` (lettre) behind `smtp`; optional mailpit in compose for tests
-  - [ ] Migration `password_reset_tokens` (hashed, single use, expiry); `request_password_reset` (no user enumeration), `reset_password`
-  - [ ] Tests with mock sender; used and expired tokens rejected
+  - [x] `EmailSender` trait, `EmailMessage`, `MockEmailSender`
+  - [x] `SmtpEmailSender` (lettre) behind `smtp`; optional mailpit in compose for tests
+  - [x] Migration `password_reset_tokens` (hashed, single use, expiry); `request_password_reset` (no user enumeration), `reset_password`
+  - [x] Tests with mock sender; used and expired tokens rejected
 - Done when: tests pass.
 
 ### Phase 8: stripe checkout and refund [STATUS: TODO]

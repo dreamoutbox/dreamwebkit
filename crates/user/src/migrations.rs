@@ -12,6 +12,11 @@ const MIGRATIONS: &[Migration] = &[
         "create user_sessions table",
         include_str!("../migrations/0002_create_user_sessions.sql"),
     ),
+    Migration::new(
+        3,
+        "create password_reset_tokens table",
+        include_str!("../migrations/0003_create_password_reset_tokens.sql"),
+    ),
 ];
 
 const RUNNER: MigrationRunner =
