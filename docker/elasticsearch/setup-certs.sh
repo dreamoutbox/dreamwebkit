@@ -2,11 +2,15 @@
 # Generates self-signed CA and node TLS certificates for the elasticsearch-secure
 # Docker service if they do not already exist under /certs.
 #
-# Usage (inside elasticsearch-cert-setup container):
-#   /scripts/es-setup-certs.sh
+# Usage (via one-shot container from scripts/compose-up.sh):
+#   docker run --rm --user 1000:1000 \
+#     -v "${PWD}/.certs/elasticsearch:/certs" \
+#     -v "${PWD}/docker/elasticsearch/setup-certs.sh:/scripts/setup-certs.sh:ro" \
+#     --entrypoint /scripts/setup-certs.sh \
+#     elasticsearch:9.4.10
 #
-# Usage (standalone with custom output dir):
-#   CERTS_DIR=./.certs/elasticsearch /scripts/es-setup-certs.sh
+# Usage (standalone inside an Elasticsearch container with custom output dir):
+#   CERTS_DIR=/certs /scripts/setup-certs.sh
 
 set -euo pipefail
 

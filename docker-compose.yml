@@ -1,3 +1,5 @@
+name: dreamwebkit
+
 services:
   postgres:
     image: postgres:18
@@ -9,8 +11,9 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
+      - ./docker/postgres/healthcheck.sh:/scripts/healthcheck.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dream} -d ${POSTGRES_DB:-dream}"]
+      test: ["CMD", "/scripts/healthcheck.sh"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -39,20 +42,9 @@ services:
       timeout: 5s
       retries: 15
 
-  elasticsearch-cert-setup:
-    image: elasticsearch:9.4.10
-    user: "1000:1000"
-    entrypoint: ["/scripts/es-setup-certs.sh"]
-    volumes:
-      - ./.certs/elasticsearch:/certs
-      - ./scripts/es-setup-certs.sh:/scripts/es-setup-certs.sh:ro
-
   elasticsearch-secure:
     image: elasticsearch:9.4.10
     container_name: elasticsearch-secure
-    depends_on:
-      elasticsearch-cert-setup:
-        condition: service_completed_successfully
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=true
@@ -71,9 +63,9 @@ services:
     volumes:
       - elasticsearch_secure_data:/usr/share/elasticsearch/data
       - ./.certs/elasticsearch:/usr/share/elasticsearch/config/certs:ro
-      - ./scripts/es-secure-healthcheck.sh:/scripts/es-secure-healthcheck.sh:ro
+      - ./docker/elasticsearch/healthcheck.sh:/scripts/healthcheck.sh:ro
     healthcheck:
-      test: ["CMD", "/scripts/es-secure-healthcheck.sh"]
+      test: ["CMD", "/scripts/healthcheck.sh"]
       interval: 10s
       timeout: 5s
       retries: 15
