@@ -3,11 +3,11 @@
 # Verifies HTTPS connectivity using the generated CA certificate and elastic credentials.
 #
 # Usage (inside elasticsearch-secure container):
-#   /scripts/es-secure-healthcheck.sh
+#   /scripts/healthcheck.sh
 #
 # Usage (standalone):
 #   ELASTIC_PASSWORD=dream_elastic_pass CA_CERT=.certs/elasticsearch/ca/ca.crt \
-#     ES_URL=https://localhost:9201 ./scripts/es-secure-healthcheck.sh
+#     ES_URL=https://localhost:9201 ./docker/elasticsearch/healthcheck.sh
 
 set -euo pipefail
 

@@ -99,13 +99,16 @@ See each folder's `README.md` for required environment variables and run command
 
 ## Local development
 
+Service configs and container helper scripts live under `docker/<service>/` (for example `docker/postgres/` and `docker/elasticsearch/`). Note that plain `docker compose up` expects TLS certificates under `.certs/` to already exist; use `./scripts/compose-up.sh` to generate any missing certificates before starting the stack.
+
 ```sh
-./scripts/compose-up.sh      # starts Postgres 18, Adminer, dev ES 9, and TLS-secured ES 9
-./scripts/build.sh           # checks all workspace crates and feature combinations
-./scripts/lint.sh            # cargo fmt --check + clippy -D warnings
-./scripts/test.sh            # cargo nextest (serial, fail-fast) + doctests
-./scripts/package-check.sh   # rustdoc check, package file list check, publish dry-run
-./scripts/compose-down.sh    # stops local containers
+./scripts/compose-up.sh                 # generates missing certs, then starts Postgres 18, Adminer, dev ES 9, and TLS-secured ES 9
+./scripts/build.sh                      # checks all workspace crates and feature combinations
+./scripts/lint.sh                       # cargo fmt --check + clippy -D warnings
+./scripts/test.sh                       # cargo nextest (serial, fail-fast) + doctests
+./scripts/package-check.sh              # rustdoc check, package file list check, publish dry-run
+./scripts/compose-down.sh               # stops local containers
+./scripts/compose-reset.sh --yes --certs --up  # tears down containers/volumes, wipes .certs/, and brings services back up
 ```
 
 ## Versioning and publishing
