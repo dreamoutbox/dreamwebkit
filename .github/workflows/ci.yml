@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  CARGO_TERM_COLOR: always
+  CARGO_TERM_COLOR: never
   DATABASE_URL: postgres://dream:dream@localhost:5432/dream
   ELASTICSEARCH_URL: http://localhost:9200
   ELASTICSEARCH_SECURE_URL: https://localhost:9201
