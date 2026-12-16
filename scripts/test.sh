@@ -22,4 +22,5 @@ cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-stripe --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-cron --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-redis --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-redis --all-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-storage --all-features
 cargo test --doc --workspace --all-features

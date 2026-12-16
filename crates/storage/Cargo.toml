@@ -1,0 +1,28 @@
+[package]
+name = "dreamwebkit-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "S3-compatible object storage service and presigned URL generator built on Apache OpenDAL."
+keywords = ["storage", "s3", "opendal", "presign", "rustfs"]
+categories = ["api-bindings", "web-programming"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dependencies]
+opendal.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+reqwest.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true
