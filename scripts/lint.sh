@@ -17,3 +17,7 @@ cargo clippy -p dreamwebkit-email --no-default-features --all-targets -- -D warn
 cargo clippy -p dreamwebkit-user --no-default-features --all-targets -- -D warnings
 cargo clippy -p dreamwebkit-stripe --no-default-features --all-targets -- -D warnings
 cargo clippy -p dreamwebkit-cron --no-default-features --all-targets -- -D warnings
+cargo clippy -p dreamwebkit-redis --no-default-features --all-targets -- -D warnings
+cargo clippy -p dreamwebkit-redis --all-features --all-targets -- -D warnings
+cargo clippy -p dreamwebkit --no-default-features --features redis --all-targets -- -D warnings
+cargo clippy -p dreamwebkit --no-default-features --features "redis,axum" --all-targets -- -D warnings

@@ -2,7 +2,7 @@
 //!
 //! Each topic is available either as a standalone workspace crate (`dreamwebkit-user`,
 //! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-cron`,
-//! `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
+//! `dreamwebkit-redis`, `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
 //! - `email`: pluggable outbound email abstraction (`EmailSender`) and `MockEmailSender`.
 //! - `smtp`: SMTP email sender implementation via `lettre` (implies `email`).
 //! - `user`: user model, registration, authentication, JWT, sessions, password reset (implies `postgres`, `email`).
@@ -10,6 +10,7 @@
 //! - `subscription`: Stripe Billing subscriptions submodule (implies `stripe`).
 //! - `search`: Elasticsearch client wrapper with dev and secure cluster support.
 //! - `cron`: UTC 6-field cron job scheduler (`CronJobService`, `cronjob_register`) with overlap protection, panic isolation, and graceful shutdown.
+//! - `redis`: Redis caching service with TTL jitter, singleflight stampede protection, negative caching, tag/prefix invalidation, and Axum response cache middleware.
 //! - `axum` (enabled by default): Axum extractors, middleware, and handlers.
 
 #[cfg(feature = "postgres")]
@@ -29,6 +30,9 @@ pub use dreamwebkit_cron as cron;
 
 #[cfg(feature = "email")]
 pub use dreamwebkit_email as email;
+
+#[cfg(feature = "redis")]
+pub use dreamwebkit_redis as redis;
 
 #[cfg(feature = "search")]
 pub use dreamwebkit_search as search;

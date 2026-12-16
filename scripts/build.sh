@@ -20,10 +20,14 @@ cargo check -p dreamwebkit --no-default-features --features stripe
 cargo check -p dreamwebkit --features subscription
 cargo check -p dreamwebkit --features search
 cargo check -p dreamwebkit --no-default-features --features cron
+cargo check -p dreamwebkit --no-default-features --features redis
+cargo check -p dreamwebkit --no-default-features --features "redis,axum"
 cargo check -p dreamwebkit-email --no-default-features
 cargo check -p dreamwebkit-email --all-features
 cargo check -p dreamwebkit-user --no-default-features
 cargo check -p dreamwebkit-stripe --no-default-features
 cargo check -p dreamwebkit-search
 cargo check -p dreamwebkit-cron
+cargo check -p dreamwebkit-redis --no-default-features
+cargo check -p dreamwebkit-redis --all-features
 cargo check -p dreamwebkit-migrate
