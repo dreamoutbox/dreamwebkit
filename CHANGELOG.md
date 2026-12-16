@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `dreamwebkit-cron` (`cron` feature): Tokio-based 6-field UTC cron job scheduler with `CronJobService`, process-wide `cronjob_init` / `cronjob_register` / `cronjob_shutdown` registry, `OverlapPolicy::Skip` / `Allow`, task-boundary panic isolation, and graceful shutdown.
+- `dreamwebkit-redis` (`redis` feature, optional `axum` feature): `CacheService` with key prefixes, TTL jitter, fail-open/fail-closed policies, in-process singleflight stampede protection (`get_or_load`), negative caching (`get_or_load_option`), `SCAN` + `UNLINK` prefix and Redis Set-backed tag invalidation, and `cache_response` Axum middleware (`Public`, `VaryHeaders`, `PerUser`).
+- `dreamwebkit-storage` (`storage` feature): S3-compatible `StorageService` (`put`, `get`, `delete`, `exists`, `presign_upload`, `presign_download`) and `PresignedRequest` built on Apache OpenDAL (`opendal`) targeting AWS S3 and RustFS.
+- `dreamwebkit-kafka` (`kafka` feature): `KafkaAdmin`, `KafkaProducer`, and `KafkaConsumer` built on `rdkafka` supporting `PLAINTEXT` and `SASL_SSL` (`SCRAM-SHA-512`) with custom CA verification and manual post-handler sync commits.
+- `dreamwebkit-mqtt` (`mqtt` feature): `MqttPublisher` and `MqttSubscriber` built on `rumqttc` supporting plaintext and TLS (`rustls`) + username/password authentication with automatic resubscription on reconnect.
+- New runnable examples under `examples/cron/`, `examples/redis_cache/`, `examples/storage_presign/`, `examples/kafka/` (`kafka_server`, `kafka_producer`, `kafka_consumer`), and `examples/mqtt/` (`mqtt_server`, `mqtt_producer`, `mqtt_consumer`).
+- Expanded Docker Compose stack and `docker/<service>/` helper configs/scripts for Redis 8, RustFS 1.0.7 (with SigV4 bucket initialization in `docker/rustfs/init-bucket.sh`), Apache Kafka 3.9.0 (dev `PLAINTEXT` + `SASL_SSL`), and Eclipse Mosquitto 2.0.21 (dev + TLS/auth), plus `./scripts/compose-reset.sh`.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

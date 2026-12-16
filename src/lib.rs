@@ -1,8 +1,10 @@
 //! Reusable Rust web building blocks for Axum and PostgreSQL.
 //!
-//! Each topic is available either as a standalone workspace crate (`dreamwebkit-user`,
-//! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-cron`,
-//! `dreamwebkit-redis`, `dreamwebkit-storage`, `dreamwebkit-kafka`, `dreamwebkit-mqtt`, `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
+//! Each topic is available either as a standalone workspace crate (`dreamwebkit-migrate`,
+//! `dreamwebkit-email`, `dreamwebkit-user`, `dreamwebkit-stripe`, `dreamwebkit-search`,
+//! `dreamwebkit-cron`, `dreamwebkit-redis`, `dreamwebkit-storage`, `dreamwebkit-kafka`,
+//! `dreamwebkit-mqtt`) or re-exported through this umbrella crate behind feature flags:
+//! - `postgres`: embedded PostgreSQL migration runner (`migrate`, `migrate_all`, `pending_all`, `MigrationModule`).
 //! - `email`: pluggable outbound email abstraction (`EmailSender`) and `MockEmailSender`.
 //! - `smtp`: SMTP email sender implementation via `lettre` (implies `email`).
 //! - `user`: user model, registration, authentication, JWT, sessions, password reset (implies `postgres`, `email`).
