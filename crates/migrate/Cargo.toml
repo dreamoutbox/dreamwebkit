@@ -1,0 +1,15 @@
+[package]
+name = "dreamwebkit-migrate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Embedded PostgreSQL migration runner with per-module tracking tables for dreamwebkit."
+keywords = ["postgres", "sqlx", "migrations"]
+categories = ["database"]
+
+[dependencies]
+
+[lints]
+workspace = true

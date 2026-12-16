@@ -1,0 +1,20 @@
+[package]
+name = "dreamwebkit-stripe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Reusable Stripe checkout, refunds, webhooks, and subscriptions for Rust and Axum."
+keywords = ["stripe", "payments", "webhooks", "axum"]
+categories = ["web-programming::http-server", "api-bindings"]
+
+[features]
+default = ["axum"]
+axum = []
+subscription = []
+
+[dependencies]
+
+[lints]
+workspace = true

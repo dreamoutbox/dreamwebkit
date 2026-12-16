@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dreamwebkit across key feature combinations to verify feature gating.
+# Builds all workspace crates and umbrella crate feature combinations.
 #
 # Usage:
 #   ./scripts/build.sh
@@ -10,14 +10,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${ROOT_DIR}"
 
-cargo check --no-default-features
-cargo check
-cargo check --no-default-features --features user
-cargo check --features user
-cargo check --features "user,smtp"
-cargo check --no-default-features --features stripe
-cargo check --features stripe
-cargo check --features subscription
-cargo check --no-default-features --features search
-cargo check --features search
-cargo check --all-features --all-targets
+cargo check --workspace --all-targets --all-features
+cargo check -p dreamwebkit --no-default-features
+cargo check -p dreamwebkit --no-default-features --features user
+cargo check -p dreamwebkit --features "user,smtp"
+cargo check -p dreamwebkit --no-default-features --features stripe
+cargo check -p dreamwebkit --features subscription
+cargo check -p dreamwebkit --features search
+cargo check -p dreamwebkit-user --no-default-features
+cargo check -p dreamwebkit-stripe --no-default-features
+cargo check -p dreamwebkit-search
+cargo check -p dreamwebkit-migrate

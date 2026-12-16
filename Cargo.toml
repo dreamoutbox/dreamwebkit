@@ -1,17 +1,47 @@
-[package]
-name = "dreamwebkit"
+[workspace]
+resolver = "3"
+members = [
+    ".",
+    "crates/migrate",
+    "crates/user",
+    "crates/stripe",
+    "crates/search",
+]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Reusable Rust web building blocks for Axum and PostgreSQL: user auth, Stripe payments/subscriptions, and Elasticsearch."
 license = "MIT"
 repository = "https://github.com/dreamoutbox/dreamwebkit"
+
+[workspace.dependencies]
+dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
+dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
+dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
+dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+
+[package]
+name = "dreamwebkit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Reusable Rust web building blocks for Axum and PostgreSQL: user auth, Stripe payments/subscriptions, and Elasticsearch."
 keywords = ["axum", "postgres", "auth", "stripe", "elasticsearch"]
 categories = ["web-programming::http-server", "authentication", "database"]
 readme = "README.md"
 include = [
     "src/**/*",
-    "migrations/**/*",
     "Cargo.toml",
     "LICENSE",
     "README.md",
@@ -24,17 +54,19 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
 default = ["axum"]
-axum = []
-user = []
-smtp = ["user"]
-stripe = []
-subscription = ["stripe"]
-search = []
+axum = ["dreamwebkit-user?/axum", "dreamwebkit-stripe?/axum"]
+postgres = ["dep:dreamwebkit-migrate"]
+user = ["postgres", "dep:dreamwebkit-user"]
+smtp = ["user", "dreamwebkit-user/smtp"]
+stripe = ["dep:dreamwebkit-stripe"]
+subscription = ["stripe", "postgres", "dreamwebkit-stripe/subscription"]
+search = ["dep:dreamwebkit-search"]
 
-[lints.rust]
-unsafe_code = "forbid"
+[dependencies]
+dreamwebkit-migrate = { workspace = true, optional = true }
+dreamwebkit-user = { workspace = true, optional = true }
+dreamwebkit-stripe = { workspace = true, optional = true }
+dreamwebkit-search = { workspace = true, optional = true }
 
-[lints.clippy]
-dbg_macro = "deny"
-unwrap_used = "deny"
-expect_used = "deny"
+[lints]
+workspace = true

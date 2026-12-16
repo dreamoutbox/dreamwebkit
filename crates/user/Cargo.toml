@@ -1,0 +1,20 @@
+[package]
+name = "dreamwebkit-user"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Reusable user management, authentication, JWT, sessions, and password reset for Axum and PostgreSQL."
+keywords = ["axum", "postgres", "auth", "jwt", "session"]
+categories = ["authentication", "web-programming::http-server"]
+
+[features]
+default = ["axum"]
+axum = []
+smtp = []
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs rustfmt check and clippy across feature combinations with warnings denied.
+# Runs rustfmt check and clippy across all workspace crates with warnings denied.
 #
 # Usage:
 #   ./scripts/lint.sh
@@ -11,9 +11,7 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${ROOT_DIR}"
 
 cargo fmt --all -- --check
-cargo clippy --no-default-features --all-targets -- -D warnings
-cargo clippy --features user --all-targets -- -D warnings
-cargo clippy --features stripe --all-targets -- -D warnings
-cargo clippy --features subscription --all-targets -- -D warnings
-cargo clippy --features search --all-targets -- -D warnings
-cargo clippy --all-features --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo clippy -p dreamwebkit --no-default-features --all-targets -- -D warnings
+cargo clippy -p dreamwebkit-user --no-default-features --all-targets -- -D warnings
+cargo clippy -p dreamwebkit-stripe --no-default-features --all-targets -- -D warnings

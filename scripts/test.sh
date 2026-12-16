@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the test suite via cargo-nextest (serially, fail-fast) across feature
-# combinations, followed by doctests.
+# Runs the workspace test suite via cargo-nextest (serially, fail-fast) across
+# member crates and umbrella feature combinations, followed by doctests.
 #
 # Usage:
 #   ./scripts/test.sh
@@ -14,13 +14,8 @@ cd "${ROOT_DIR}"
 
 NEXTEST_ARGS=(nextest run --test-threads 1 --fail-fast --no-tests=pass)
 
-cargo "${NEXTEST_ARGS[@]}" --no-default-features
-cargo "${NEXTEST_ARGS[@]}" --no-default-features --features user
-cargo "${NEXTEST_ARGS[@]}" --features user
-cargo "${NEXTEST_ARGS[@]}" --features "user,smtp"
-cargo "${NEXTEST_ARGS[@]}" --no-default-features --features stripe
-cargo "${NEXTEST_ARGS[@]}" --features stripe
-cargo "${NEXTEST_ARGS[@]}" --features subscription
-cargo "${NEXTEST_ARGS[@]}" --features search
-cargo "${NEXTEST_ARGS[@]}" --all-features
-cargo test --doc --all-features
+cargo "${NEXTEST_ARGS[@]}" --workspace --all-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit --no-default-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-user --no-default-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-stripe --no-default-features
+cargo test --doc --workspace --all-features

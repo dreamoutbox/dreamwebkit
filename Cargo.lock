@@ -5,3 +5,25 @@ version = 4
 [[package]]
 name = "dreamwebkit"
 version = "0.1.0"
+dependencies = [
+ "dreamwebkit-migrate",
+ "dreamwebkit-search",
+ "dreamwebkit-stripe",
+ "dreamwebkit-user",
+]
+
+[[package]]
+name = "dreamwebkit-migrate"
+version = "0.1.0"
+
+[[package]]
+name = "dreamwebkit-search"
+version = "0.1.0"
+
+[[package]]
+name = "dreamwebkit-stripe"
+version = "0.1.0"
+
+[[package]]
+name = "dreamwebkit-user"
+version = "0.1.0"

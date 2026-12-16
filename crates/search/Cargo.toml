@@ -1,0 +1,18 @@
+[package]
+name = "dreamwebkit-search"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Reusable Elasticsearch client wrapper supporting dev and TLS-secured clusters."
+keywords = ["elasticsearch", "search", "opensearch"]
+categories = ["api-bindings", "database"]
+
+[features]
+default = []
+
+[dependencies]
+
+[lints]
+workspace = true
