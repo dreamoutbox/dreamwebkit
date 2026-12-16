@@ -11,6 +11,7 @@ members = [
     "crates/redis",
     "crates/storage",
     "crates/kafka",
+    "crates/mqtt",
 ]
 
 [workspace.package]
@@ -29,6 +30,7 @@ chrono = { version = "0.4", features = ["serde"] }
 cron = "0.15"
 dreamwebkit-cron = { version = "0.1.0", path = "crates/cron" }
 dreamwebkit-kafka = { version = "0.1.0", path = "crates/kafka" }
+dreamwebkit-mqtt = { version = "0.1.0", path = "crates/mqtt" }
 dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
 dreamwebkit-email = { version = "0.1.0", path = "crates/email", default-features = false }
 dreamwebkit-redis = { version = "0.1.0", path = "crates/redis", default-features = false }
@@ -61,6 +63,13 @@ redis = { version = "1", default-features = false, features = [
 reqwest = { version = "0.12", default-features = false, features = [
     "json",
     "rustls-tls",
+] }
+rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = [
+    "logging",
+    "std",
+    "tls12",
+    "ring",
 ] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -125,10 +134,12 @@ cron = ["dep:dreamwebkit-cron"]
 redis = ["dep:dreamwebkit-redis"]
 storage = ["dep:dreamwebkit-storage"]
 kafka = ["dep:dreamwebkit-kafka"]
+mqtt = ["dep:dreamwebkit-mqtt"]
 
 [dependencies]
 dreamwebkit-cron = { workspace = true, optional = true }
 dreamwebkit-kafka = { workspace = true, optional = true }
+dreamwebkit-mqtt = { workspace = true, optional = true }
 dreamwebkit-migrate = { workspace = true, optional = true }
 dreamwebkit-email = { workspace = true, optional = true }
 dreamwebkit-redis = { workspace = true, optional = true }
@@ -229,6 +240,21 @@ required-features = ["kafka"]
 name = "kafka_consumer"
 path = "examples/kafka/consumer.rs"
 required-features = ["kafka"]
+
+[[example]]
+name = "mqtt_server"
+path = "examples/mqtt/server.rs"
+required-features = ["mqtt", "axum"]
+
+[[example]]
+name = "mqtt_producer"
+path = "examples/mqtt/producer.rs"
+required-features = ["mqtt"]
+
+[[example]]
+name = "mqtt_consumer"
+path = "examples/mqtt/consumer.rs"
+required-features = ["mqtt"]
 
 [lints]
 workspace = true

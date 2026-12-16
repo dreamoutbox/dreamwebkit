@@ -2,7 +2,7 @@
 //!
 //! Each topic is available either as a standalone workspace crate (`dreamwebkit-user`,
 //! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-cron`,
-//! `dreamwebkit-redis`, `dreamwebkit-storage`, `dreamwebkit-kafka`, `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
+//! `dreamwebkit-redis`, `dreamwebkit-storage`, `dreamwebkit-kafka`, `dreamwebkit-mqtt`, `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
 //! - `email`: pluggable outbound email abstraction (`EmailSender`) and `MockEmailSender`.
 //! - `smtp`: SMTP email sender implementation via `lettre` (implies `email`).
 //! - `user`: user model, registration, authentication, JWT, sessions, password reset (implies `postgres`, `email`).
@@ -13,6 +13,7 @@
 //! - `redis`: Redis caching service with TTL jitter, singleflight stampede protection, negative caching, tag/prefix invalidation, and Axum response cache middleware.
 //! - `storage`: S3-compatible object storage service (`StorageService`) and presigned upload/download URL generation via OpenDAL.
 //! - `kafka`: Kafka producer, consumer, and topic admin client (`KafkaProducer`, `KafkaConsumer`, `KafkaAdmin`) supporting `PLAINTEXT` and `SASL_SSL` (`SCRAM-SHA-512`).
+//! - `mqtt`: MQTT publisher and subscriber client (`MqttPublisher`, `MqttSubscriber`) supporting plaintext and TLS with username/password authentication.
 //! - `axum` (enabled by default): Axum extractors, middleware, and handlers.
 
 #[cfg(feature = "postgres")]
@@ -35,6 +36,9 @@ pub use dreamwebkit_email as email;
 
 #[cfg(feature = "kafka")]
 pub use dreamwebkit_kafka as kafka;
+
+#[cfg(feature = "mqtt")]
+pub use dreamwebkit_mqtt as mqtt;
 
 #[cfg(feature = "redis")]
 pub use dreamwebkit_redis as redis;

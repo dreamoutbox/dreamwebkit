@@ -24,4 +24,5 @@ cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-redis --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-redis --all-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-storage --all-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-kafka --all-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-mqtt --all-features
 cargo test --doc --workspace --all-features

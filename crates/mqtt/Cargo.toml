@@ -1,0 +1,30 @@
+[package]
+name = "dreamwebkit-mqtt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Reusable MQTT publisher and subscriber client supporting plaintext and TLS with username/password authentication."
+keywords = ["mqtt", "rumqttc", "mosquitto", "messaging", "iot"]
+categories = ["api-bindings", "asynchronous"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dependencies]
+rumqttc.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["sync", "time"] }
+uuid.workspace = true
+
+[lints]
+workspace = true

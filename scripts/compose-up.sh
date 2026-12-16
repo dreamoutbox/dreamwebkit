@@ -67,6 +67,8 @@ if [[ ! -f "${KAFKA_CA_CERT}" || ! -f "${KAFKA_KEYSTORE}" || ! -f "${KAFKA_TRUST
     apache/kafka:3.9.0
 fi
 
+"${ROOT_DIR}/docker/mqtt/setup-secure.sh"
+
 if [[ -n "${WAIT_FLAG}" ]]; then
   docker compose up -d --wait
   "${ROOT_DIR}/docker/rustfs/init-bucket.sh"
