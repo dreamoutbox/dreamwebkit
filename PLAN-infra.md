@@ -53,21 +53,21 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
   - [ ] Umbrella feature `storage`; `examples/storage_presign/` (Axum endpoints returning presigned upload/download URLs + end-to-end client check in README)
 - Done when: tests pass against rustfs; example round-trips a file using presigned URLs.
 
-### Phase 4: Cron crate `dreamwebkit-cron` [STATUS: TODO]
+### Phase 4: Cron crate `dreamwebkit-cron` [STATUS: DONE]
 - Goal: `CronJobService::new(...)` plus global `cronjob_register("0 10 * * * *", job)` supporting sync and async jobs.
 - Tasks:
-  - [ ] Engine: `cron` crate for 6-field (seconds-first) schedule parsing + Tokio scheduler loop (small, deterministic, no heavy runtime deps)
-  - [ ] App-owned `CronJobService`:
-    - [ ] `CronJobService::new(CronConfig)` (default timezone UTC, overlap policy enum `OverlapPolicy { Skip, Allow }` defaulting to `Skip`)
-    - [ ] `cronjob_service.register(expr, job)` accepting `Fn() -> F` where `F: Future<Output = ()> + Send + 'static` (plus `register_sync` or wrapper for sync closures), returning `Result<CronJobHandle, CronError>` (cancelable handle)
-    - [ ] `cronjob_service.shutdown().await` for graceful cancellation and draining in-flight runs
-    - [ ] Panic isolation via `tokio::spawn` task `JoinHandle` error logging with `tracing::error!` (no `panic::catch_unwind`)
-  - [ ] Global convenience API backed by a lazily initialized `OnceLock<CronJobService>`:
-    - [ ] `cronjob_init(config)` (optional explicit init before first register; returns error if already initialized)
-    - [ ] `cronjob_register(expr, job)` matching the requested signature
-    - [ ] `cronjob_shutdown().await`
-  - [ ] Tests with `tokio::time::pause` for deterministic firing, invalid expression error, handle cancel, overlap skip, panic isolation, both `CronJobService` and global API
-  - [ ] Umbrella feature `cron`; `examples/cron/` showing both `CronJobService::new(...)` and global `cronjob_register(...)`
+  - [x] Engine: `cron` crate for 6-field (seconds-first) schedule parsing + Tokio scheduler loop (small, deterministic, no heavy runtime deps)
+  - [x] App-owned `CronJobService`:
+    - [x] `CronJobService::new(CronConfig)` (default timezone UTC, overlap policy enum `OverlapPolicy { Skip, Allow }` defaulting to `Skip`)
+    - [x] `cronjob_service.register(expr, job)` accepting `Fn() -> F` where `F: Future<Output = ()> + Send + 'static` (plus `register_sync` or wrapper for sync closures), returning `Result<CronJobHandle, CronError>` (cancelable handle)
+    - [x] `cronjob_service.shutdown().await` for graceful cancellation and draining in-flight runs
+    - [x] Panic isolation via `tokio::spawn` task `JoinHandle` error logging with `tracing::error!` (no `panic::catch_unwind`)
+  - [x] Global convenience API backed by a lazily initialized `OnceLock<CronJobService>`:
+    - [x] `cronjob_init(config)` (optional explicit init before first register; returns error if already initialized)
+    - [x] `cronjob_register(expr, job)` matching the requested signature
+    - [x] `cronjob_shutdown().await`
+  - [x] Tests with `tokio::time::pause` for deterministic firing, invalid expression error, handle cancel, overlap skip, panic isolation, both `CronJobService` and global API
+  - [x] Umbrella feature `cron`; `examples/cron/` showing both `CronJobService::new(...)` and global `cronjob_register(...)`
 - Done when: tests pass without real-time sleeps; example fires scheduled async jobs cleanly and shuts down on Ctrl-C.
 
 ### Phase 5: Kafka crate `dreamwebkit-kafka` [STATUS: TODO]
