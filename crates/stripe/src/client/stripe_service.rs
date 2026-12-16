@@ -236,15 +236,25 @@ impl StripeService {
         parse_stripe_response(response).await
     }
 
-    #[cfg(feature = "subscription")]
+    // Used by Product/Price methods added in Phase 2.
+    #[allow(dead_code)]
     pub(crate) async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, StripeError> {
+        self.get_with_query(path, &[]).await
+    }
+
+    // Used by Product/Price methods added in Phase 2.
+    #[allow(dead_code)]
+    pub(crate) async fn get_with_query<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(String, String)],
+    ) -> Result<T, StripeError> {
         let url = format!("{}{path}", self.base_url);
-        let response = self
-            .http
-            .get(&url)
-            .bearer_auth(&self.secret_key)
-            .send()
-            .await?;
+        let mut req = self.http.get(&url).bearer_auth(&self.secret_key);
+        if !query.is_empty() {
+            req = req.query(query);
+        }
+        let response = req.send().await?;
         parse_stripe_response(response).await
     }
 

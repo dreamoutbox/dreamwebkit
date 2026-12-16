@@ -12,7 +12,7 @@ mod webhook;
 pub mod subscription;
 
 pub use checkout::{CheckoutSessionRequest, CheckoutSessionResponse, DEFAULT_CURRENCY};
-pub use client::StripeService;
+pub use client::{StripeList, StripeService};
 pub use error::StripeError;
 pub use refund::{RefundReason, RefundRequest, RefundResponse};
 pub use webhook::{

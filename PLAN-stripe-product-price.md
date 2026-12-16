@@ -14,11 +14,11 @@ Repo state: `dreamwebkit-stripe` (`crates/stripe`) supports one-time Checkout Se
 
 ## Phases
 
-### Phase 1: Shared list envelope and query helper [STATUS: TODO]
+### Phase 1: Shared list envelope and query helper [STATUS: DONE]
 - Goal: Add generic Stripe list deserialization and query-parameter GET support to `StripeService`.
 - Tasks:
-  - [ ] Add `crates/stripe/src/client/stripe_list.rs` defining `StripeList<T>` (`data: Vec<T>`, `has_more: bool`) with `is_empty()` and `len()` helpers; export from `crates/stripe/src/client/mod.rs` and `crates/stripe/src/lib.rs`
-  - [ ] Remove `#[cfg(feature = "subscription")]` from `StripeService::get` in `crates/stripe/src/client/stripe_service.rs` and add `pub(crate) async fn get_with_query<T: DeserializeOwned>(&self, path: &str, query: &[(String, String)]) -> Result<T, StripeError>` using `reqwest`'s `.query(query)`
+  - [x] Add `crates/stripe/src/client/stripe_list.rs` defining `StripeList<T>` (`data: Vec<T>`, `has_more: bool`) with `is_empty()` and `len()` helpers; export from `crates/stripe/src/client/mod.rs` and `crates/stripe/src/lib.rs`
+  - [x] Remove `#[cfg(feature = "subscription")]` from `StripeService::get` in `crates/stripe/src/client/stripe_service.rs` and add `pub(crate) async fn get_with_query<T: DeserializeOwned>(&self, path: &str, query: &[(String, String)]) -> Result<T, StripeError>` using `reqwest`'s `.query(query)`
 - Done when: `cargo check -p dreamwebkit-stripe --no-default-features`, `cargo check -p dreamwebkit-stripe --all-features`, and `./scripts/lint.sh` pass.
 
 ### Phase 2: Stripe Product CRUD (create, get, list, update, archive) [STATUS: TODO]
