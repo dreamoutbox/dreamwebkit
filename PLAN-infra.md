@@ -82,14 +82,14 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
   - [x] Examples in `examples/kafka/` with three binaries: `server` (Axum POST publishes), `producer`, `consumer` — configurable for dev or secure via env, with README run commands for both
 - Done when: produce via Axum server and producer binary, consumer receives both, on both dev and secure brokers.
 
-### Phase 6: MQTT crate `dreamwebkit-mqtt` [STATUS: TODO]
+### Phase 6: MQTT crate `dreamwebkit-mqtt` [STATUS: DONE]
 - Goal: publish/subscribe over MQTT supporting dev (plaintext) and secure (TLS + username/password).
 - Tasks:
-  - [ ] Compose: `mosquitto` (pinned `eclipse-mosquitto` tag, dev plaintext listener on 1883) and `mosquitto-secure` (TLS + password auth listener on 8883); configs, cert generation, and password file generation scripts in `docker/mqtt/` invoked from `compose-up.sh`
-  - [ ] Crate `crates/mqtt` on `rumqttc` (with `rustls` TLS support); `MqttConfig` with `MqttSecurity` enum (`Plaintext`, `Tls { ca_path }`), optional `MqttCredentials { username, password }`, `MqttQos` enum, `MqttError` (`thiserror`)
-  - [ ] `MqttPublisher::publish(topic, qos, retain, payload)` (+ JSON helper); `MqttSubscriber::run(topics, qos, handler)` with reconnect loop and graceful shutdown
-  - [ ] Integration tests (separate files) against both dev (`mosquitto`) and secure (`mosquitto-secure`) brokers
-  - [ ] Examples in `examples/mqtt/`: `server` (Axum POST publishes), `producer`, `consumer` — supporting both dev and secure modes via env, with README run commands for both
+  - [x] Compose: `mosquitto` (`eclipse-mosquitto:2.0.21`, dev plaintext listener on 1883) and `mosquitto-secure` (TLS + password auth listener on 8883); configs, cert generation, and password file generation scripts in `docker/mqtt/` invoked from `compose-up.sh`
+  - [x] Crate `crates/mqtt` on `rumqttc` (with `rustls` TLS support); `MqttConfig` with `MqttSecurity` enum (`Plaintext`, `Tls { ca_path }`), optional `MqttCredentials { username, password }`, `MqttQos` enum, `MqttError` (`thiserror`)
+  - [x] `MqttPublisher::publish(topic, qos, retain, payload)` (+ JSON helper); `MqttSubscriber::run(topics, qos, handler)` with reconnect loop and graceful shutdown
+  - [x] Integration tests (separate files) against both dev (`mosquitto`) and secure (`mosquitto-secure`) brokers
+  - [x] Examples in `examples/mqtt/`: `server` (Axum POST publishes), `producer`, `consumer` — supporting both dev and secure modes via env, with README run commands for both
 - Done when: tests pass on both dev and secure brokers; server and producer messages reach the consumer in both modes.
 
 ### Phase 7: Umbrella wiring, docs, CI [STATUS: TODO]
