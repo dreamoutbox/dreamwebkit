@@ -19,4 +19,5 @@ cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-email --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-user --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-stripe --no-default-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-cron --no-default-features
 cargo test --doc --workspace --all-features

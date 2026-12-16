@@ -19,9 +19,11 @@ cargo check -p dreamwebkit --features "user,smtp"
 cargo check -p dreamwebkit --no-default-features --features stripe
 cargo check -p dreamwebkit --features subscription
 cargo check -p dreamwebkit --features search
+cargo check -p dreamwebkit --no-default-features --features cron
 cargo check -p dreamwebkit-email --no-default-features
 cargo check -p dreamwebkit-email --all-features
 cargo check -p dreamwebkit-user --no-default-features
 cargo check -p dreamwebkit-stripe --no-default-features
 cargo check -p dreamwebkit-search
+cargo check -p dreamwebkit-cron
 cargo check -p dreamwebkit-migrate

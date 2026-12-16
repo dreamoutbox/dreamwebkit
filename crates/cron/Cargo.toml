@@ -1,0 +1,30 @@
+[package]
+name = "dreamwebkit-cron"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Tokio-based 6-field UTC cron job scheduler with overlap protection, panic isolation, and graceful shutdown."
+keywords = ["cron", "scheduler", "tokio", "jobs"]
+categories = ["asynchronous", "date-and-time"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = []
+
+[dependencies]
+chrono.workspace = true
+cron.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", default-features = false, features = ["macros", "rt", "sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }
+
+[lints]
+workspace = true
