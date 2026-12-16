@@ -43,14 +43,14 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
   - [x] Umbrella feature `redis`, `scripts` updated; `examples/redis_cache/` showing an Axum API with query-level `get_or_load`, HTTP `cache_response`, DB hit counter proving load reduction, and tag invalidation on write
 - Done when: tests pass against compose Redis; example shows concurrent requests triggering 1 DB load, HTTP MISS then HIT, and MISS + reload after write invalidation.
 
-### Phase 3: Storage crate `dreamwebkit-storage` [STATUS: TODO]
+### Phase 3: Storage crate `dreamwebkit-storage` [STATUS: DONE]
 - Goal: S3-compatible storage via `opendal` with presigned upload/download URLs.
 - Tasks:
-  - [ ] Compose service `rustfs` (`rustfs/rustfs:<pinned-tag>` per project Docker rules: ports 9000/9001, `RUSTFS_*` env), `docker/rustfs/` bucket-init script run from `compose-up.sh`
-  - [ ] Crate `crates/storage` with `opendal` (`services-s3` feature); `StorageBackend` enum (starting with `S3(S3Config)` including endpoint, region, bucket, credentials, and `path_style` toggle defaulting to `true` for rustfs/S3-compatible endpoints and `false` for AWS S3), `StorageError` (`thiserror`)
-  - [ ] `StorageService`: `presign_upload(path, expires_in, content_type)` and `presign_download(path, expires_in)` returning a typed `PresignedRequest` (method, URL, headers); plus `put`, `get`, `delete`, `exists`
-  - [ ] Integration tests against compose `rustfs`: presign upload via `reqwest` PUT, download via presigned GET, verify expiry rejection after short TTL, verify `put`/`get`/`exists`/`delete`
-  - [ ] Umbrella feature `storage`; `examples/storage_presign/` (Axum endpoints returning presigned upload/download URLs + end-to-end client check in README)
+  - [x] Compose service `rustfs` (`rustfs/rustfs:1.0.7` per project Docker rules: ports 9000/9001, `RUSTFS_*` env), `docker/rustfs/` bucket-init script run from `compose-up.sh`
+  - [x] Crate `crates/storage` with `opendal` (`services-s3` feature); `StorageBackend` enum (starting with `S3(S3Config)` including endpoint, region, bucket, credentials, and `path_style` toggle defaulting to `true` for rustfs/S3-compatible endpoints and `false` for AWS S3), `StorageError` (`thiserror`)
+  - [x] `StorageService`: `presign_upload(path, expires_in, content_type)` and `presign_download(path, expires_in)` returning a typed `PresignedRequest` (method, URL, headers); plus `put`, `get`, `delete`, `exists`
+  - [x] Integration tests against compose `rustfs`: presign upload via `reqwest` PUT, download via presigned GET, verify expiry rejection after short TTL, verify `put`/`get`/`exists`/`delete`
+  - [x] Umbrella feature `storage`; `examples/storage_presign/` (Axum endpoints returning presigned upload/download URLs + end-to-end client check in README)
 - Done when: tests pass against rustfs; example round-trips a file using presigned URLs.
 
 ### Phase 4: Cron crate `dreamwebkit-cron` [STATUS: DONE]
