@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::error::Error as StdError;
 use std::fmt;
 use std::future::Future;
@@ -8,11 +9,16 @@ use serde::de::DeserializeOwned;
 
 use crate::CheckoutSessionRequest;
 use crate::CheckoutSessionResponse;
+use crate::CreateProductRequest;
 use crate::DEFAULT_CURRENCY;
 use crate::EventType;
+use crate::ListProductsRequest;
 use crate::RefundRequest;
 use crate::RefundResponse;
 use crate::StripeError;
+use crate::StripeList;
+use crate::StripeProduct;
+use crate::UpdateProductRequest;
 use crate::WebhookDispatcher;
 use crate::WebhookEvent;
 
@@ -201,9 +207,7 @@ impl StripeService {
         if let Some(reason) = request.reason {
             form.push(("reason".to_owned(), reason.as_str().to_owned()));
         }
-        for (key, value) in &request.metadata {
-            form.push((format!("metadata[{key}]"), value.clone()));
-        }
+        push_metadata(&mut form, &request.metadata);
 
         let response: RefundResponse = self
             .post_form("/v1/refunds", &form, request.idempotency_key.as_deref())
@@ -211,6 +215,106 @@ impl StripeService {
 
         tracing::info!(refund_id = %response.id, payment_id, "created stripe refund");
         Ok(response)
+    }
+
+    /// Creates a Stripe Product (`POST /v1/products`).
+    pub async fn create_product(
+        &self,
+        request: &CreateProductRequest,
+    ) -> Result<StripeProduct, StripeError> {
+        validate_non_empty("name", &request.name)?;
+
+        let mut form: Vec<(String, String)> = vec![("name".to_owned(), request.name.clone())];
+        if let Some(description) = &request.description
+            && !description.is_empty()
+        {
+            form.push(("description".to_owned(), description.clone()));
+        }
+        if let Some(active) = request.active {
+            form.push(("active".to_owned(), active.to_string()));
+        }
+        push_metadata(&mut form, &request.metadata);
+
+        let response: StripeProduct = self
+            .post_form("/v1/products", &form, request.idempotency_key.as_deref())
+            .await?;
+
+        tracing::info!(product_id = %response.id, "created stripe product");
+        Ok(response)
+    }
+
+    /// Fetches a Stripe Product by ID (`GET /v1/products/{id}`).
+    pub async fn get_product(&self, product_id: &str) -> Result<StripeProduct, StripeError> {
+        validate_non_empty("product_id", product_id)?;
+        let path = format!("/v1/products/{product_id}");
+        self.get(&path).await
+    }
+
+    /// Lists Stripe Products (`GET /v1/products`).
+    pub async fn list_products(
+        &self,
+        request: &ListProductsRequest,
+    ) -> Result<StripeList<StripeProduct>, StripeError> {
+        validate_list_limit(request.limit)?;
+
+        let mut query: Vec<(String, String)> = Vec::new();
+        if let Some(active) = request.active {
+            query.push(("active".to_owned(), active.to_string()));
+        }
+        if let Some(limit) = request.limit {
+            query.push(("limit".to_owned(), limit.to_string()));
+        }
+        if let Some(starting_after) = &request.starting_after
+            && !starting_after.trim().is_empty()
+        {
+            query.push(("starting_after".to_owned(), starting_after.clone()));
+        }
+
+        self.get_with_query("/v1/products", &query).await
+    }
+
+    /// Updates a Stripe Product (`POST /v1/products/{id}`).
+    pub async fn update_product(
+        &self,
+        product_id: &str,
+        request: &UpdateProductRequest,
+    ) -> Result<StripeProduct, StripeError> {
+        validate_non_empty("product_id", product_id)?;
+        if let Some(name) = &request.name {
+            validate_non_empty("name", name)?;
+        }
+
+        let mut form: Vec<(String, String)> = Vec::new();
+        if let Some(name) = &request.name {
+            form.push(("name".to_owned(), name.clone()));
+        }
+        if let Some(description) = &request.description {
+            form.push(("description".to_owned(), description.clone()));
+        }
+        if let Some(active) = request.active {
+            form.push(("active".to_owned(), active.to_string()));
+        }
+        push_metadata(&mut form, &request.metadata);
+
+        let path = format!("/v1/products/{product_id}");
+        let response: StripeProduct = self
+            .post_form(&path, &form, request.idempotency_key.as_deref())
+            .await?;
+
+        tracing::info!(product_id = %response.id, "updated stripe product");
+        Ok(response)
+    }
+
+    /// Archives a Stripe Product by setting `active=false` (`POST /v1/products/{id}`).
+    pub async fn archive_product(&self, product_id: &str) -> Result<StripeProduct, StripeError> {
+        self.update_product(
+            product_id,
+            &UpdateProductRequest {
+                active: Some(false),
+                ..UpdateProductRequest::default()
+            },
+        )
+        .await
     }
 
     pub(crate) async fn post_form<T: DeserializeOwned>(
@@ -236,14 +340,10 @@ impl StripeService {
         parse_stripe_response(response).await
     }
 
-    // Used by Product/Price methods added in Phase 2.
-    #[allow(dead_code)]
     pub(crate) async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, StripeError> {
         self.get_with_query(path, &[]).await
     }
 
-    // Used by Product/Price methods added in Phase 2.
-    #[allow(dead_code)]
     pub(crate) async fn get_with_query<T: DeserializeOwned>(
         &self,
         path: &str,
@@ -298,6 +398,32 @@ fn validate_checkout_request(request: &CheckoutSessionRequest) -> Result<(), Str
         ));
     }
     Ok(())
+}
+
+fn validate_non_empty(field: &str, value: &str) -> Result<(), StripeError> {
+    if value.trim().is_empty() {
+        return Err(StripeError::InvalidRequest(format!(
+            "{field} must not be empty"
+        )));
+    }
+    Ok(())
+}
+
+fn validate_list_limit(limit: Option<u8>) -> Result<(), StripeError> {
+    if let Some(value) = limit
+        && !(1..=100).contains(&value)
+    {
+        return Err(StripeError::InvalidRequest(format!(
+            "limit must be between 1 and 100, got {value}"
+        )));
+    }
+    Ok(())
+}
+
+fn push_metadata(form: &mut Vec<(String, String)>, metadata: &BTreeMap<String, String>) {
+    for (key, value) in metadata {
+        form.push((format!("metadata[{key}]"), value.clone()));
+    }
 }
 
 async fn parse_stripe_response<T: DeserializeOwned>(

@@ -21,23 +21,23 @@ Repo state: `dreamwebkit-stripe` (`crates/stripe`) supports one-time Checkout Se
   - [x] Remove `#[cfg(feature = "subscription")]` from `StripeService::get` in `crates/stripe/src/client/stripe_service.rs` and add `pub(crate) async fn get_with_query<T: DeserializeOwned>(&self, path: &str, query: &[(String, String)]) -> Result<T, StripeError>` using `reqwest`'s `.query(query)`
 - Done when: `cargo check -p dreamwebkit-stripe --no-default-features`, `cargo check -p dreamwebkit-stripe --all-features`, and `./scripts/lint.sh` pass.
 
-### Phase 2: Stripe Product CRUD (create, get, list, update, archive) [STATUS: TODO]
+### Phase 2: Stripe Product CRUD (create, get, list, update, archive) [STATUS: DONE]
 - Goal: Support creating, retrieving, listing, updating, and archiving Stripe Products via `StripeService`.
 - Tasks:
-  - [ ] Create `crates/stripe/src/product/` with one type per file:
+  - [x] Create `crates/stripe/src/product/` with one type per file:
     - `mod.rs` (module decls and explicit re-exports only)
     - `create_product_request.rs` (`CreateProductRequest`: `name`, `description`, `active`, `metadata`, `idempotency_key`; derives `Default`)
     - `update_product_request.rs` (`UpdateProductRequest`: `name`, `description`, `active`, `metadata`, `idempotency_key`; derives `Default`)
     - `list_products_request.rs` (`ListProductsRequest`: `active`, `limit`, `starting_after`; derives `Default`)
     - `stripe_product.rs` (`StripeProduct`: `id`, `name`, `description`, `active`, `metadata`)
-  - [ ] Re-export Product types in `crates/stripe/src/lib.rs`
-  - [ ] Add methods to `StripeService` in `crates/stripe/src/client/stripe_service.rs`:
+  - [x] Re-export Product types in `crates/stripe/src/lib.rs`
+  - [x] Add methods to `StripeService` in `crates/stripe/src/client/stripe_service.rs`:
     - `create_product(&self, request: &CreateProductRequest) -> Result<StripeProduct, StripeError>` (`POST /v1/products`)
     - `get_product(&self, product_id: &str) -> Result<StripeProduct, StripeError>` (`GET /v1/products/{id}`)
     - `list_products(&self, request: &ListProductsRequest) -> Result<StripeList<StripeProduct>, StripeError>` (`GET /v1/products`)
     - `update_product(&self, product_id: &str, request: &UpdateProductRequest) -> Result<StripeProduct, StripeError>` (`POST /v1/products/{id}`)
     - `archive_product(&self, product_id: &str) -> Result<StripeProduct, StripeError>` (`POST /v1/products/{id}` with `active=false`)
-  - [ ] Add `wiremock` integration tests in `crates/stripe/tests/product_test.rs` covering create (form fields + `Idempotency-Key`), get, list (query params + `has_more`), update, archive, local validation errors, and Stripe API error mapping
+  - [x] Add `wiremock` integration tests in `crates/stripe/tests/product_test.rs` covering create (form fields + `Idempotency-Key`), get, list (query params + `has_more`), update, archive, local validation errors, and Stripe API error mapping
 - Done when: `cargo nextest run --test-threads 1 --fail-fast -p dreamwebkit-stripe --test product_test` and `./scripts/lint.sh` pass.
 
 ### Phase 3: Stripe Price CRUD (create, get, list, update, archive) [STATUS: TODO]

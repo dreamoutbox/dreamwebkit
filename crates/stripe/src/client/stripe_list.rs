@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StripeList<T> {
     /// Items returned on this page.
-    #[serde(default)]
+    #[serde(default = "Vec::new")]
     pub data: Vec<T>,
     /// Whether additional pages exist after the last item in `data`.
     #[serde(default)]
