@@ -1,7 +1,11 @@
 use dreamwebkit_migrate::{MigrateError, Migration, MigrationReport, MigrationRunner};
 use sqlx::PgPool;
 
-const MIGRATIONS: &[Migration] = &[];
+const MIGRATIONS: &[Migration] = &[Migration::new(
+    1,
+    "create users table",
+    include_str!("../migrations/0001_create_users.sql"),
+)];
 
 const RUNNER: MigrationRunner =
     MigrationRunner::new("user", "_dreamwebkit_user_migrations", MIGRATIONS);

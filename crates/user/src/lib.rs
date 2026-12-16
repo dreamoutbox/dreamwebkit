@@ -5,8 +5,10 @@ mod error;
 mod migrations;
 mod model;
 mod repository;
+mod service;
 
 pub use error::UserError;
 pub use migrations::{migrate, pending_migrations};
 pub use model::{NewUser, User};
-pub use repository::{InMemoryUserRepository, UserRepository};
+pub use repository::{InMemoryUserRepository, PgUserRepository, UserRepository};
+pub use service::{LoginIdentifier, UserService};

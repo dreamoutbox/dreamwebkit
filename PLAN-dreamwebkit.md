@@ -42,15 +42,15 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Unit tests
 - Done when: `cargo test --features user` passes.
 
-### Phase 4: Postgres repository and user service [STATUS: TODO]
+### Phase 4: Postgres repository and user service [STATUS: DONE]
 - Goal: register, login, get user.
 - Tasks:
-  - [ ] Migration `users` (id identity PK, uuid unique default, unique `lower(email)`); wired into `user::migrate`
-  - [ ] `PgUserRepository`
-  - [ ] `UserService`: `register`, `authenticate(user_id, password)` (core password check), `login(LoginIdentifier, password)` (lookup then `authenticate`), `get_by_id`, `get_by_uuid`, `get_by_email`
-  - [ ] `LoginIdentifier` enum (`Email`, `Uuid`; `#[non_exhaustive]` so `Username` can be added later)
-  - [ ] Login returns one generic invalid-credentials error for unknown user and wrong password; dummy argon2 hash when user not found (no enumeration or timing leak)
-  - [ ] Integration tests (separate file) on in-memory and Postgres repos
+  - [x] Migration `users` (id identity PK, uuid unique default, unique `lower(email)`); wired into `user::migrate`
+  - [x] `PgUserRepository`
+  - [x] `UserService`: `register`, `authenticate(user_id, password)` (core password check), `login(LoginIdentifier, password)` (lookup then `authenticate`), `get_by_id`, `get_by_uuid`, `get_by_email`
+  - [x] `LoginIdentifier` enum (`Email`, `Uuid`; `#[non_exhaustive]` so `Username` can be added later)
+  - [x] Login returns one generic invalid-credentials error for unknown user and wrong password; dummy argon2 hash when user not found (no enumeration or timing leak)
+  - [x] Integration tests (separate file) on in-memory and Postgres repos
 - Done when: tests pass; duplicate email, wrong password and unknown user (same error) covered; a test table in the consumer style with FK to `users.id` works.
 
 ### Phase 5: JWT auth (axum) [STATUS: TODO]
