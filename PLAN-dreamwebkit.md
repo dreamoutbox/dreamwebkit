@@ -32,14 +32,14 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Integration tests (Postgres): fresh DB, re-run is no-op, partial applied, checksum mismatch errors, coexists with consumer's own sqlx migrations
 - Done when: tests pass against compose Postgres.
 
-### Phase 3: user domain and password hashing [STATUS: TODO]
+### Phase 3: user domain and password hashing [STATUS: DONE]
 - Goal: Base user model and credential logic without I/O.
 - Tasks:
-  - [ ] `User` struct (`id: i64`, `uuid: Uuid`, email, password_hash, created_at, updated_at); doc that consumers FK to `users.id`
-  - [ ] `UserError` enum (thiserror)
-  - [ ] argon2 hash/verify, email normalization/validation
-  - [ ] `UserRepository` trait (create, find_by_id, find_by_uuid, find_by_email, update_password) + in-memory impl
-  - [ ] Unit tests
+  - [x] `User` struct (`id: i64`, `uuid: Uuid`, email, password_hash, created_at, updated_at); doc that consumers FK to `users.id`
+  - [x] `UserError` enum (thiserror)
+  - [x] argon2 hash/verify, email normalization/validation
+  - [x] `UserRepository` trait (create, find_by_id, find_by_uuid, find_by_email, update_password) + in-memory impl
+  - [x] Unit tests
 - Done when: `cargo test --features user` passes.
 
 ### Phase 4: Postgres repository and user service [STATUS: TODO]
