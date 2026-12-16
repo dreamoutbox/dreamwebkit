@@ -410,13 +410,20 @@ version = "0.1.0"
 name = "dreamwebkit-stripe"
 version = "0.1.0"
 dependencies = [
+ "axum",
+ "chrono",
  "dreamwebkit-migrate",
+ "hex",
+ "hmac",
+ "http",
  "reqwest",
  "serde",
  "serde_json",
+ "sha2",
  "sqlx",
  "thiserror",
  "tokio",
+ "tower",
  "tracing",
  "wiremock",
 ]

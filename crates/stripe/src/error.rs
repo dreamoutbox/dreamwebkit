@@ -25,7 +25,15 @@ pub enum StripeError {
         message: String,
     },
 
-    /// JSON response parsing failed.
-    #[error("failed to parse stripe response: {0}")]
+    /// JSON response or webhook payload parsing failed.
+    #[error("failed to parse stripe payload: {0}")]
     Deserialize(#[from] serde_json::Error),
+
+    /// Stripe webhook signature header is missing, malformed, stale, or failed HMAC verification.
+    #[error("invalid stripe webhook signature: {0}")]
+    InvalidSignature(String),
+
+    /// A registered webhook event handler returned an error.
+    #[error("stripe webhook handler failed: {0}")]
+    WebhookHandler(String),
 }

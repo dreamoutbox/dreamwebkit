@@ -1,4 +1,6 @@
+use std::error::Error as StdError;
 use std::fmt;
+use std::future::Future;
 
 use reqwest::Client;
 use serde::Deserialize;
@@ -7,9 +9,12 @@ use serde::de::DeserializeOwned;
 use crate::CheckoutSessionRequest;
 use crate::CheckoutSessionResponse;
 use crate::DEFAULT_CURRENCY;
+use crate::EventType;
 use crate::RefundRequest;
 use crate::RefundResponse;
 use crate::StripeError;
+use crate::WebhookDispatcher;
+use crate::WebhookEvent;
 
 const DEFAULT_STRIPE_BASE_URL: &str = "https://api.stripe.com";
 
@@ -32,6 +37,7 @@ pub struct StripeService {
     secret_key: String,
     base_url: String,
     http: Client,
+    webhooks: WebhookDispatcher,
 }
 
 impl StripeService {
@@ -59,7 +65,36 @@ impl StripeService {
             secret_key: key,
             base_url: base,
             http,
+            webhooks: WebhookDispatcher::new(),
         })
+    }
+
+    /// Registers an async webhook handler for `event_type` on this service.
+    pub fn on_event<F, Fut, E>(&self, event_type: EventType, handler: F)
+    where
+        F: Fn(WebhookEvent) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), E>> + Send + 'static,
+        E: Into<Box<dyn StdError + Send + Sync>> + 'static,
+    {
+        self.webhooks.on_event(event_type, handler);
+    }
+
+    /// Verifies and dispatches an incoming Stripe webhook using the given signing `secret`.
+    pub async fn handle_webhook(
+        &self,
+        secret: &str,
+        signature_header: &str,
+        payload: &[u8],
+    ) -> Result<WebhookEvent, StripeError> {
+        self.webhooks
+            .handle_webhook(secret, signature_header, payload)
+            .await
+    }
+
+    /// Returns a reference to the underlying [`WebhookDispatcher`].
+    #[must_use]
+    pub fn webhook_dispatcher(&self) -> &WebhookDispatcher {
+        &self.webhooks
     }
 
     /// Creates a one-time payment Stripe Checkout Session (`POST /v1/checkout/sessions`).

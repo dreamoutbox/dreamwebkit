@@ -11,20 +11,27 @@ categories = ["web-programming::http-server", "api-bindings"]
 
 [features]
 default = ["axum"]
-axum = []
+axum = ["dep:axum", "dep:http"]
 subscription = ["dep:dreamwebkit-migrate", "dep:sqlx"]
 
 [dependencies]
+axum = { workspace = true, optional = true }
+chrono.workspace = true
 dreamwebkit-migrate = { workspace = true, optional = true }
+hex.workspace = true
+hmac.workspace = true
+http = { workspace = true, optional = true }
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 sqlx = { workspace = true, optional = true }
 thiserror.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
 tokio.workspace = true
+tower.workspace = true
 wiremock = "0.6"
 
 [lints]

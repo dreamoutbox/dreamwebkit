@@ -87,13 +87,13 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] `wiremock` tests for form encoding and error mapping
 - Done when: tests pass.
 
-### Phase 9: stripe webhooks (axum) [STATUS: TODO]
+### Phase 9: stripe webhooks (axum) [STATUS: DONE]
 - Goal: verified event dispatch.
 - Tasks:
-  - [ ] Signature verification (timestamp tolerance, HMAC-SHA256, constant-time compare), secret passed as input
-  - [ ] `EventType` enum, `WebhookEvent`, `on_event(type, async handler)`, `handle_webhook`
-  - [ ] Axum handler: 400 bad signature, 500 on handler error (Stripe retries)
-  - [ ] Tests with signed fixtures for `checkout.session.completed` and `charge.refunded`
+  - [x] Signature verification (timestamp tolerance, HMAC-SHA256, constant-time compare), secret passed as input
+  - [x] `EventType` enum, `WebhookEvent`, `on_event(type, async handler)`, `handle_webhook`
+  - [x] Axum handler: 400 bad signature, 500 on handler error (Stripe retries)
+  - [x] Tests with signed fixtures for `checkout.session.completed` and `charge.refunded`
 - Done when: tests pass.
 
 ### Phase 10: stripe::subscription module [STATUS: TODO]
