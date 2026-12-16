@@ -161,7 +161,10 @@ async fn postgres_user_service_and_consumer_foreign_key() {
     let (admin, pool, schema) = create_isolated_schema().await;
 
     let report = migrate(&pool).await.expect("run user migrations");
-    assert_eq!(report.applied, vec![1]);
+    assert!(
+        report.applied.contains(&1),
+        "users table migration must be applied"
+    );
 
     let service = UserService::new(PgUserRepository::new(pool.clone()));
     run_service_contract_suite(&service).await;

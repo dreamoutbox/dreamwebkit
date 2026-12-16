@@ -9,6 +9,7 @@ mod migrations;
 mod model;
 mod repository;
 mod service;
+mod session;
 
 pub use error::UserError;
 pub use jwt::{JwtClaims, JwtConfig, JwtService, sign_jwt, verify_jwt};
@@ -16,3 +17,7 @@ pub use migrations::{migrate, pending_migrations};
 pub use model::{NewUser, User};
 pub use repository::{InMemoryUserRepository, PgUserRepository, UserRepository};
 pub use service::{LoginIdentifier, UserService};
+pub use session::{
+    CookieConfig, CreatedSession, InMemorySessionRepository, PgSessionRepository, SameSite,
+    Session, SessionRepository, SessionService,
+};

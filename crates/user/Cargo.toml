@@ -20,9 +20,11 @@ async-trait.workspace = true
 axum = { workspace = true, optional = true }
 chrono.workspace = true
 dreamwebkit-migrate.workspace = true
+hex.workspace = true
 http = { workspace = true, optional = true }
 jsonwebtoken.workspace = true
 serde.workspace = true
+sha2.workspace = true
 sqlx.workspace = true
 thiserror.workspace = true
 tokio = { version = "1", default-features = false, features = ["rt"] }

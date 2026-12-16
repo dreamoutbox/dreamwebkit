@@ -61,13 +61,13 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Tests with `tower::ServiceExt`: valid, expired, tampered, missing
 - Done when: tests pass.
 
-### Phase 6: Session-cookie auth and logout (axum) [STATUS: TODO]
+### Phase 6: Session-cookie auth and logout (axum) [STATUS: DONE]
 - Goal: cookie sessions.
 - Tasks:
-  - [ ] Migration `user_sessions` (integer PK, `user_id` FK, token hash, expiry); `SessionRepository` trait + Pg impl
-  - [ ] Create session and set cookie (HttpOnly, Secure, SameSite configurable)
-  - [ ] Axum cookie middleware/extractor; `logout` deletes session and clears cookie
-  - [ ] Tests: set, auth, expired, logout
+  - [x] Migration `user_sessions` (integer PK, `user_id` FK, token hash, expiry); `SessionRepository` trait + Pg impl
+  - [x] Create session and set cookie (HttpOnly, Secure, SameSite configurable)
+  - [x] Axum cookie middleware/extractor; `logout` deletes session and clears cookie
+  - [x] Tests: set, auth, expired, logout
 - Done when: login, protected route, logout, 401 flow verified in test.
 
 ### Phase 7: Forgot / reset password [STATUS: TODO]
