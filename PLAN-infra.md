@@ -70,16 +70,16 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
   - [x] Umbrella feature `cron`; `examples/cron/` showing both `CronJobService::new(...)` and global `cronjob_register(...)`
 - Done when: tests pass without real-time sleeps; example fires scheduled async jobs cleanly and shuts down on Ctrl-C.
 
-### Phase 5: Kafka crate `dreamwebkit-kafka` [STATUS: TODO]
+### Phase 5: Kafka crate `dreamwebkit-kafka` [STATUS: DONE]
 - Goal: producer and consumer supporting dev (PLAINTEXT) and secure SASL_SSL (SCRAM-SHA-512).
 - Tasks:
-  - [ ] Compose: `kafka` (KRaft single node, pinned tag, PLAINTEXT) and `kafka-secure` (KRaft single node, SASL_SSL listener with SCRAM-SHA-512 user bootstrapped); configs, JAAS, and cert generation scripts in `docker/kafka/`, cert generation invoked from `compose-up.sh`
-  - [ ] Crate `crates/kafka` on `rdkafka` (`ssl`, `sasl` via vendored/cmake build; document build prerequisites like `cmake`/`pkg-config` in README and CI)
-  - [ ] `KafkaConfig` with `KafkaSecurity` enum (`Plaintext`, `SaslSsl { mechanism: SaslMechanism::ScramSha512, username, password, ca_path }`), `KafkaError` (`thiserror`)
-  - [ ] `KafkaProducer::send(topic, key, payload)` (+ JSON helper), `KafkaConsumer::subscribe(topics, group_id)` and handler-based `run(handler)` loop with manual commit on success and graceful shutdown
-  - [ ] Topic creation admin helper for tests/examples
-  - [ ] Integration tests against both `kafka` (dev) and `kafka-secure` (SASL_SSL)
-  - [ ] Examples in `examples/kafka/` with three binaries: `server` (Axum POST publishes), `producer`, `consumer` — configurable for dev or secure via env, with README run commands for both
+  - [x] Compose: `kafka` (`apache/kafka:3.9.0` KRaft single node, PLAINTEXT) and `kafka-secure` (KRaft single node, SASL_SSL listener with SCRAM-SHA-512 user bootstrapped); configs and cert generation scripts in `docker/kafka/`, cert generation invoked from `compose-up.sh`
+  - [x] Crate `crates/kafka` on `rdkafka` (`cmake-build`, `ssl`); build prerequisites noted for Phase 7 README/CI
+  - [x] `KafkaConfig` with `KafkaSecurity` enum (`Plaintext`, `SaslSsl { mechanism: SaslMechanism::ScramSha512, username, password, ca_path }`), `KafkaError` (`thiserror`)
+  - [x] `KafkaProducer::send(topic, key, payload)` (+ JSON helper), `KafkaConsumer::subscribe(topics, group_id)` and handler-based `run(handler)` loop with manual commit on success and graceful shutdown
+  - [x] Topic creation admin helper for tests/examples
+  - [x] Integration tests against both `kafka` (dev) and `kafka-secure` (SASL_SSL)
+  - [x] Examples in `examples/kafka/` with three binaries: `server` (Axum POST publishes), `producer`, `consumer` — configurable for dev or secure via env, with README run commands for both
 - Done when: produce via Axum server and producer binary, consumer receives both, on both dev and secure brokers.
 
 ### Phase 6: MQTT crate `dreamwebkit-mqtt` [STATUS: TODO]
