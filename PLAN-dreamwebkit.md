@@ -79,12 +79,12 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Tests with mock sender; used and expired tokens rejected
 - Done when: tests pass.
 
-### Phase 8: stripe checkout and refund [STATUS: TODO]
+### Phase 8: stripe checkout and refund [STATUS: DONE]
 - Goal: Rust equivalents of Go `CreateCheckoutSession` and `Refund`.
 - Tasks:
-  - [ ] `StripeService::new(secret_key)`, `StripeError`
-  - [ ] `CheckoutSessionRequest` / response; `RefundRequest` with reason enum and idempotency key header
-  - [ ] `wiremock` tests for form encoding and error mapping
+  - [x] `StripeService::new(secret_key)`, `StripeError`
+  - [x] `CheckoutSessionRequest` / response; `RefundRequest` with reason enum and idempotency key header
+  - [x] `wiremock` tests for form encoding and error mapping
 - Done when: tests pass.
 
 ### Phase 9: stripe webhooks (axum) [STATUS: TODO]

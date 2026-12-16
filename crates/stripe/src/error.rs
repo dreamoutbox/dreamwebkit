@@ -1,0 +1,31 @@
+use thiserror::Error;
+
+/// Errors returned by Stripe API calls, webhook verification, and subscription operations.
+#[derive(Debug, Error)]
+#[non_exhaustive]
+pub enum StripeError {
+    /// Request parameters failed local validation before calling Stripe.
+    #[error("invalid stripe request: {0}")]
+    InvalidRequest(String),
+
+    /// Transport or HTTP client failure while communicating with Stripe.
+    #[error("stripe http error: {0}")]
+    Http(#[from] reqwest::Error),
+
+    /// Non-2xx response returned by the Stripe API.
+    #[error("stripe api error (status {status}): {message}")]
+    Api {
+        /// HTTP status code returned by Stripe.
+        status: u16,
+        /// Optional Stripe error type (for example `invalid_request_error`).
+        error_type: Option<String>,
+        /// Optional Stripe error code (for example `charge_already_refunded`).
+        code: Option<String>,
+        /// Human-readable error message from Stripe.
+        message: String,
+    },
+
+    /// JSON response parsing failed.
+    #[error("failed to parse stripe response: {0}")]
+    Deserialize(#[from] serde_json::Error),
+}

@@ -16,7 +16,16 @@ subscription = ["dep:dreamwebkit-migrate", "dep:sqlx"]
 
 [dependencies]
 dreamwebkit-migrate = { workspace = true, optional = true }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 sqlx = { workspace = true, optional = true }
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+wiremock = "0.6"
 
 [lints]
 workspace = true
