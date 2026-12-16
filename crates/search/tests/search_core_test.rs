@@ -114,6 +114,7 @@ async fn run_search_roundtrip(service: &SearchService, prefix: &str) {
         size: Some(10),
         sort: vec![SortField::desc("views")],
         highlight_fields: vec!["title".to_owned()],
+        ..SearchRequest::default()
     };
 
     let response = service

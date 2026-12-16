@@ -115,14 +115,14 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Integration tests (separate file) against both compose ES services
 - Done when: index a doc then find it on both the dev and secure instances.
 
-### Phase 12: search extras [STATUS: TODO]
+### Phase 12: search extras [STATUS: DONE]
 - Goal: commonly needed operations.
 - Tasks:
-  - [ ] Index management: `create_index` (settings/mappings), `delete_index`, `index_exists`, aliases
-  - [ ] Documents: `index_document`, `get_document`, `update_document`, `delete_document`
-  - [ ] `bulk_index`, `refresh`, `search_after` pagination, terms aggregations, suggest/autocomplete
-  - [ ] Reindex-from-Postgres pattern helper/doc
-  - [ ] `reqwest` fallback for anything the crate does not cover
+  - [x] Index management: `create_index` (settings/mappings), `delete_index`, `index_exists`, aliases
+  - [x] Documents: `index_document`, `get_document`, `update_document`, `delete_document`
+  - [x] `bulk_index`, `refresh`, `search_after` pagination, terms aggregations, suggest/autocomplete
+  - [x] Reindex-from-Postgres pattern helper/doc
+  - [x] `reqwest` fallback for anything the crate does not cover
 - Done when: integration tests pass for each op.
 
 ### Phase 13: Examples [STATUS: TODO]
