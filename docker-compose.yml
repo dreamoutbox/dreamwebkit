@@ -150,6 +150,39 @@ services:
       retries: 15
       start_period: 15s
 
+  mosquitto:
+    image: eclipse-mosquitto:2.0.21
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - ./docker/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./docker/mqtt/healthcheck.sh:/scripts/healthcheck.sh:ro
+    healthcheck:
+      test: ["CMD", "/scripts/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mosquitto-secure:
+    image: eclipse-mosquitto:2.0.21
+    command: ["mosquitto", "-c", "/mosquitto/config/mosquitto-secure.conf"]
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-dream}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-dream_mqtt_pass}
+    ports:
+      - "${MQTT_SECURE_PORT:-8883}:8883"
+    volumes:
+      - mosquitto_secure_data:/mosquitto/data
+      - ./.certs/mqtt:/mosquitto/certs:ro
+      - ./docker/mqtt/mosquitto-secure.conf:/mosquitto/config/mosquitto-secure.conf:ro
+      - ./docker/mqtt/healthcheck-secure.sh:/scripts/healthcheck.sh:ro
+    healthcheck:
+      test: ["CMD", "/scripts/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   pgdata:
   elasticsearch_data:
@@ -158,3 +191,5 @@ volumes:
   rustfs_data:
   kafka_data:
   kafka_secure_data:
+  mosquitto_data:
+  mosquitto_secure_data:
