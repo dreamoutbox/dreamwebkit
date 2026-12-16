@@ -11,14 +11,14 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
 6. MQTT (dev + secure TLS + auth).
 7. Examples, docs, CI.
 
-### Phase 1: Docker config layout and scripts [STATUS: TODO]
+### Phase 1: Docker config layout and scripts [STATUS: DONE]
 - Goal: service config under `docker/<service>/`; compose has no setup logic inline.
 - Tasks:
-  - [ ] Create `docker/postgres/`, `docker/elasticsearch/`, and move `scripts/es-setup-certs.sh` and `scripts/es-secure-healthcheck.sh` into `docker/elasticsearch/`; update mounts
-  - [ ] Remove the `elasticsearch-cert-setup` service (compose lines 42-48); `scripts/compose-up.sh` runs cert generation first via a one-shot container invoking the `docker/elasticsearch` script, idempotent when `.certs/` exists; `elasticsearch-secure` no longer `depends_on` it
-  - [ ] Add `scripts/compose-reset.sh`: `docker compose down -v --remove-orphans`, optionally wipe `.certs/` (flag `--certs`), then optionally bring up (`--up`); confirm prompt unless `--yes`
-  - [ ] Document in README that plain `docker compose up` requires pre-generated certs (or use `./scripts/compose-up.sh`)
-  - [ ] Update `.env.example`, README, CI references to moved scripts
+  - [x] Create `docker/postgres/`, `docker/elasticsearch/`, and move `scripts/es-setup-certs.sh` and `scripts/es-secure-healthcheck.sh` into `docker/elasticsearch/`; update mounts
+  - [x] Remove the `elasticsearch-cert-setup` service (compose lines 42-48); `scripts/compose-up.sh` runs cert generation first via a one-shot container invoking the `docker/elasticsearch` script, idempotent when `.certs/` exists; `elasticsearch-secure` no longer `depends_on` it
+  - [x] Add `scripts/compose-reset.sh`: `docker compose down -v --remove-orphans`, optionally wipe `.certs/` (flag `--certs`), then optionally bring up (`--up`); confirm prompt unless `--yes`
+  - [x] Document in README that plain `docker compose up` requires pre-generated certs (or use `./scripts/compose-up.sh`)
+  - [x] Update `.env.example`, README, CI references to moved scripts
 - Done when: `./scripts/compose-reset.sh --yes --up` yields healthy Postgres + both ES services; ES tests still pass.
 
 ### Phase 2: Redis service and crate `dreamwebkit-redis` [STATUS: TODO]
