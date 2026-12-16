@@ -9,6 +9,7 @@ members = [
     "crates/search",
     "crates/cron",
     "crates/redis",
+    "crates/storage",
 ]
 
 [workspace.package]
@@ -32,6 +33,7 @@ dreamwebkit-redis = { version = "0.1.0", path = "crates/redis", default-features
 dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
+dreamwebkit-storage = { version = "0.1.0", path = "crates/storage" }
 elasticsearch = { version = "9.1.0-alpha.1", default-features = false, features = ["rustls-tls"] }
 fastrand = "2"
 hex = "0.4"
@@ -43,6 +45,10 @@ lettre = { version = "0.11", default-features = false, features = [
     "tokio1-rustls-tls",
     "builder",
     "smtp-transport",
+] }
+opendal = { version = "0.55", default-features = false, features = [
+    "services-s3",
+    "executors-tokio",
 ] }
 redis = { version = "1", default-features = false, features = [
     "tokio-comp",
@@ -114,6 +120,7 @@ subscription = ["stripe", "postgres", "dreamwebkit-stripe/subscription"]
 search = ["dep:dreamwebkit-search"]
 cron = ["dep:dreamwebkit-cron"]
 redis = ["dep:dreamwebkit-redis"]
+storage = ["dep:dreamwebkit-storage"]
 
 [dependencies]
 dreamwebkit-cron = { workspace = true, optional = true }
@@ -123,6 +130,7 @@ dreamwebkit-redis = { workspace = true, optional = true }
 dreamwebkit-user = { workspace = true, optional = true }
 dreamwebkit-stripe = { workspace = true, optional = true }
 dreamwebkit-search = { workspace = true, optional = true }
+dreamwebkit-storage = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 
 [dev-dependencies]
@@ -196,6 +204,11 @@ required-features = ["cron"]
 name = "redis_cache"
 path = "examples/redis_cache/main.rs"
 required-features = ["redis", "axum"]
+
+[[example]]
+name = "storage_presign"
+path = "examples/storage_presign/main.rs"
+required-features = ["storage", "axum"]
 
 [lints]
 workspace = true

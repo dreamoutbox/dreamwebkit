@@ -49,6 +49,7 @@ fi
 
 if [[ -n "${WAIT_FLAG}" ]]; then
   docker compose up -d --wait
+  "${ROOT_DIR}/docker/rustfs/init-bucket.sh"
 else
   docker compose up -d
 fi
