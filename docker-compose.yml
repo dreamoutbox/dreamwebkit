@@ -70,7 +70,25 @@ services:
       timeout: 5s
       retries: 15
 
+  redis:
+    image: redis:8.0-alpine
+    command: ["redis-server", "/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD:-dream_redis_pass}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dream_redis_pass}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+      - ./docker/redis/redis.conf:/etc/redis/redis.conf:ro
+      - ./docker/redis/healthcheck.sh:/scripts/healthcheck.sh:ro
+    healthcheck:
+      test: ["CMD", "/scripts/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   pgdata:
   elasticsearch_data:
   elasticsearch_secure_data:
+  redis_data:

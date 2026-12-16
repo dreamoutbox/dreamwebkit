@@ -8,6 +8,7 @@ members = [
     "crates/stripe",
     "crates/search",
     "crates/cron",
+    "crates/redis",
 ]
 
 [workspace.package]
@@ -27,10 +28,12 @@ cron = "0.15"
 dreamwebkit-cron = { version = "0.1.0", path = "crates/cron" }
 dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
 dreamwebkit-email = { version = "0.1.0", path = "crates/email", default-features = false }
+dreamwebkit-redis = { version = "0.1.0", path = "crates/redis", default-features = false }
 dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
 elasticsearch = { version = "9.1.0-alpha.1", default-features = false, features = ["rustls-tls"] }
+fastrand = "2"
 hex = "0.4"
 hmac = "0.12"
 http = "1"
@@ -40,6 +43,11 @@ lettre = { version = "0.11", default-features = false, features = [
     "tokio1-rustls-tls",
     "builder",
     "smtp-transport",
+] }
+redis = { version = "1", default-features = false, features = [
+    "tokio-comp",
+    "connection-manager",
+    "aio",
 ] }
 reqwest = { version = "0.12", default-features = false, features = [
     "json",
@@ -96,7 +104,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
 default = ["axum"]
-axum = ["dreamwebkit-user?/axum", "dreamwebkit-stripe?/axum"]
+axum = ["dreamwebkit-user?/axum", "dreamwebkit-stripe?/axum", "dreamwebkit-redis?/axum"]
 postgres = ["dep:dreamwebkit-migrate", "dep:sqlx"]
 email = ["dep:dreamwebkit-email"]
 user = ["postgres", "email", "dep:dreamwebkit-user"]
@@ -105,11 +113,13 @@ stripe = ["dep:dreamwebkit-stripe"]
 subscription = ["stripe", "postgres", "dreamwebkit-stripe/subscription"]
 search = ["dep:dreamwebkit-search"]
 cron = ["dep:dreamwebkit-cron"]
+redis = ["dep:dreamwebkit-redis"]
 
 [dependencies]
 dreamwebkit-cron = { workspace = true, optional = true }
 dreamwebkit-migrate = { workspace = true, optional = true }
 dreamwebkit-email = { workspace = true, optional = true }
+dreamwebkit-redis = { workspace = true, optional = true }
 dreamwebkit-user = { workspace = true, optional = true }
 dreamwebkit-stripe = { workspace = true, optional = true }
 dreamwebkit-search = { workspace = true, optional = true }
@@ -181,6 +191,11 @@ required-features = ["search"]
 name = "cron"
 path = "examples/cron/main.rs"
 required-features = ["cron"]
+
+[[example]]
+name = "redis_cache"
+path = "examples/redis_cache/main.rs"
+required-features = ["redis", "axum"]
 
 [lints]
 workspace = true
