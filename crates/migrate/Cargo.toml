@@ -8,6 +8,10 @@ repository.workspace = true
 description = "Embedded PostgreSQL migration runner with per-module tracking tables for dreamwebkit."
 keywords = ["postgres", "sqlx", "migrations"]
 categories = ["database"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
 hex.workspace = true

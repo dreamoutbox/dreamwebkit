@@ -78,6 +78,7 @@ categories = ["web-programming::http-server", "authentication", "database"]
 readme = "README.md"
 include = [
     "src/**/*",
+    "examples/**/*",
     "Cargo.toml",
     "LICENSE",
     "README.md",

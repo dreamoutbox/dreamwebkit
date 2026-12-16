@@ -8,6 +8,10 @@ repository.workspace = true
 description = "Reusable Stripe checkout, refunds, webhooks, and subscriptions for Rust and Axum."
 keywords = ["stripe", "payments", "webhooks", "axum"]
 categories = ["web-programming::http-server", "api-bindings"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = ["axum"]

@@ -8,6 +8,10 @@ repository.workspace = true
 description = "Reusable Elasticsearch client wrapper supporting dev and TLS-secured clusters."
 keywords = ["elasticsearch", "search", "opensearch"]
 categories = ["api-bindings", "database"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = []

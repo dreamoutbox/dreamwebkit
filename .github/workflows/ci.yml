@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  DATABASE_URL: postgres://dream:dream@localhost:5432/dream
+  ELASTICSEARCH_URL: http://localhost:9200
+  ELASTICSEARCH_SECURE_URL: https://localhost:9201
+  ELASTIC_PASSWORD: dream_elastic_pass
+  ELASTICSEARCH_CA_CERT: .certs/elasticsearch/ca/ca.crt
+
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@nextest
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Lint (rustfmt and clippy)
+        run: ./scripts/lint.sh
+
+      - name: Build feature matrix and examples
+        run: ./scripts/build.sh
+
+      - name: Start Postgres and Elasticsearch services
+        run: ./scripts/compose-up.sh
+
+      - name: Run test suite and doctests
+        run: ./scripts/test.sh
+
+      - name: Verify docs, package lists, and publish dry-run
+        run: ./scripts/package-check.sh
+
+      - name: Tear down services
+        if: always()
+        run: ./scripts/compose-down.sh --volumes

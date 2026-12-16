@@ -135,13 +135,13 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Each has a short README with run command and needed features/env
 - Done when: every example builds via `cargo build --examples --all-features`; key ones run against compose.
 
-### Phase 14: Docs, CI, publish readiness [STATUS: TODO]
+### Phase 14: Docs, CI, publish readiness [STATUS: DONE]
 - Goal: ready for crates.io and git consumption.
 - Tasks:
-  - [ ] README (install via crates.io and `git =` snippets, feature table), rustdoc on all public items, CHANGELOG
-  - [ ] CI: fmt, clippy, tests over feature matrix with compose services
-  - [ ] `cargo publish --dry-run` and `cargo package` file list check (migrations included); tag/versioning notes
-  - [ ] Verify crate name availability on crates.io
+  - [x] README (install via crates.io and `git =` snippets, feature table), rustdoc on all public items, CHANGELOG
+  - [x] CI: fmt, clippy, tests over feature matrix with compose services
+  - [x] `cargo publish --dry-run` and `cargo package` file list check (migrations included); tag/versioning notes
+  - [x] Verify crate name availability on crates.io
 - Done when: CI green; dry-run publish succeeds; a scratch project imports via git and path.
 
 ## Unknowns, risks, assumptions

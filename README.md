@@ -1,5 +1,124 @@
 # dreamwebkit
 
-Reusable Rust web building blocks for Axum and PostgreSQL: user authentication, Stripe payments and subscriptions, and Elasticsearch.
+Reusable Rust web building blocks for **Axum** and **PostgreSQL**: user authentication (JWT, cookie sessions, password reset), Stripe payments/webhooks/subscriptions, embedded database migrations, and Elasticsearch 9 search.
 
-See `PLAN-dreamwebkit.md` for the implementation roadmap.
+## Workspace layout
+
+Every topic lives in its own crate under `crates/<topic>` and is also re-exported through the umbrella `dreamwebkit` crate behind feature flags:
+
+| Crate | Path | Umbrella module | Purpose |
+| --- | --- | --- | --- |
+| `dreamwebkit` | `.` | root | Feature-gated facade + `migrate_all` / `pending_all` |
+| `dreamwebkit-migrate` | `crates/migrate` | `dreamwebkit::migrate` | Embedded PostgreSQL migration runner with per-module tracking tables |
+| `dreamwebkit-user` | `crates/user` | `dreamwebkit::user` | Users (`BIGINT` PK + `UUID`), Argon2id, `authenticate`/`login`, JWT, sessions, password reset, `EmailSender` |
+| `dreamwebkit-stripe` | `crates/stripe` | `dreamwebkit::stripe` | Checkout sessions, refunds, HMAC webhook verification/dispatch, optional `subscription` submodule |
+| `dreamwebkit-search` | `crates/search` | `dreamwebkit::search` | Elasticsearch 9 client (dev + TLS/Basic/API-key) with `reqwest` fallback |
+
+## Installation
+
+### Via crates.io (umbrella crate)
+
+```toml
+[dependencies]
+dreamwebkit = { version = "0.1", features = ["user", "stripe", "subscription", "search"] }
+```
+
+Or depend on individual workspace crates:
+
+```toml
+[dependencies]
+dreamwebkit-user = "0.1"
+dreamwebkit-stripe = { version = "0.1", features = ["subscription"] }
+dreamwebkit-search = "0.1"
+```
+
+### Via GitHub
+
+```toml
+[dependencies]
+dreamwebkit = { git = "https://github.com/dreamoutbox/dreamwebkit", tag = "v0.1.0", features = ["user", "stripe", "search"] }
+```
+
+Individual crates also work directly from the same git repository:
+
+```toml
+[dependencies]
+dreamwebkit-user = { git = "https://github.com/dreamoutbox/dreamwebkit", tag = "v0.1.0" }
+```
+
+## Feature flags (`dreamwebkit`)
+
+| Feature | Default | Implies | Description |
+| --- | --- | --- | --- |
+| `axum` | yes | `dreamwebkit-user?/axum`, `dreamwebkit-stripe?/axum` | Axum extractors, middleware, and webhook handler |
+| `postgres` | no | `dreamwebkit-migrate`, `sqlx` | Top-level `migrate_all` / `pending_all` runner |
+| `user` | no | `postgres`, `dreamwebkit-user` | User service, JWT, sessions, password reset, mock email sender |
+| `smtp` | no | `user`, `dreamwebkit-user/smtp` | `SmtpEmailSender` via `lettre` (rustls) |
+| `stripe` | no | `dreamwebkit-stripe` | Checkout sessions, refunds, webhook verifier & dispatcher |
+| `subscription` | no | `stripe`, `postgres`, `dreamwebkit-stripe/subscription` | Stripe Billing subscriptions API, Postgres table & webhook sync |
+| `search` | no | `dreamwebkit-search` | Elasticsearch 9 client, indexing, search, aggregations, suggest, reindex |
+
+Disable default features (`default-features = false`) when using `dreamwebkit` without Axum.
+
+## Database schema & migrations
+
+Every table uses an integer identity primary key (`BIGINT GENERATED ALWAYS AS IDENTITY`). The `users` table also provides a unique `uuid` column for external exposure. Host applications extend user data by adding their own tables with a foreign key `REFERENCES users(id)`.
+
+Invoke migrations from application startup code (similar to GORM `AutoMigrate`):
+
+```rust,no_run
+use dreamwebkit::{MigrationModule, migrate_all};
+use sqlx::PgPool;
+
+async fn init_db(pool: &PgPool) -> Result<(), dreamwebkit::migrate::MigrateError> {
+    migrate_all(pool, &[MigrationModule::User, MigrationModule::Subscription]).await?;
+    Ok(())
+}
+```
+
+Each module tracks applied versions in its own table (`_dreamwebkit_user_migrations`, `_dreamwebkit_subscription_migrations`) so it never collides with your application's `_sqlx_migrations`.
+
+## Examples
+
+Runnable per-topic examples live under `examples/<topic>/`:
+
+- `examples/migrate/` — `pending_all` and `migrate_all`
+- `examples/extend_user/` — consumer table with foreign key to `users(id)`
+- `examples/user_jwt/` — Axum register/login/JWT middleware + `AuthUser`
+- `examples/user_session/` — Axum cookie sessions + logout
+- `examples/password_reset/` — forgot/reset password with `MockEmailSender` or `SmtpEmailSender`
+- `examples/stripe_checkout/` — one-time Checkout Session and partial Refund
+- `examples/stripe_webhook/` — Axum `POST /webhooks/stripe` with HMAC signature verification
+- `examples/stripe_subscription/` — Stripe Billing subscriptions + Postgres sync
+- `examples/search_basic/` — dev Elasticsearch indexing, search, aggregations, and autocomplete
+- `examples/search_secure/` — TLS + Basic Auth Elasticsearch with custom CA certificate
+
+See each folder's `README.md` for required environment variables and run commands.
+
+## Local development
+
+```sh
+./scripts/compose-up.sh      # starts Postgres 18, Adminer, dev ES 9, and TLS-secured ES 9
+./scripts/build.sh           # checks all workspace crates and feature combinations
+./scripts/lint.sh            # cargo fmt --check + clippy -D warnings
+./scripts/test.sh            # cargo nextest (serial, fail-fast) + doctests
+./scripts/package-check.sh   # rustdoc check, package file list check, publish dry-run
+./scripts/compose-down.sh    # stops local containers
+```
+
+## Versioning and publishing
+
+1. Bump `[workspace.package].version` and internal `[workspace.dependencies]` versions together in `Cargo.toml`.
+2. Update `CHANGELOG.md` and commit the release prep.
+3. Verify packaging with `./scripts/package-check.sh`.
+4. Tag the release (`git tag v0.1.0`) and publish in dependency order:
+   1. `cargo publish -p dreamwebkit-migrate`
+   2. `cargo publish -p dreamwebkit-user`
+   3. `cargo publish -p dreamwebkit-stripe`
+   4. `cargo publish -p dreamwebkit-search`
+   5. `cargo publish -p dreamwebkit`
+   (Or run `cargo publish --workspace` on Cargo 1.90+.)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

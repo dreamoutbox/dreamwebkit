@@ -8,6 +8,10 @@ repository.workspace = true
 description = "Reusable user management, authentication, JWT, sessions, and password reset for Axum and PostgreSQL."
 keywords = ["axum", "postgres", "auth", "jwt", "session"]
 categories = ["authentication", "web-programming::http-server"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = ["axum"]
