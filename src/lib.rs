@@ -1,14 +1,15 @@
 //! Reusable Rust web building blocks for Axum and PostgreSQL.
 //!
 //! Each topic is available either as a standalone workspace crate (`dreamwebkit-user`,
-//! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-migrate`) or
-//! re-exported through this umbrella crate behind feature flags:
+//! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-cron`,
+//! `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
 //! - `email`: pluggable outbound email abstraction (`EmailSender`) and `MockEmailSender`.
 //! - `smtp`: SMTP email sender implementation via `lettre` (implies `email`).
 //! - `user`: user model, registration, authentication, JWT, sessions, password reset (implies `postgres`, `email`).
 //! - `stripe`: Stripe checkout, refunds, and webhook verification/dispatch.
 //! - `subscription`: Stripe Billing subscriptions submodule (implies `stripe`).
 //! - `search`: Elasticsearch client wrapper with dev and secure cluster support.
+//! - `cron`: UTC 6-field cron job scheduler (`CronJobService`, `cronjob_register`) with overlap protection, panic isolation, and graceful shutdown.
 //! - `axum` (enabled by default): Axum extractors, middleware, and handlers.
 
 #[cfg(feature = "postgres")]
@@ -22,6 +23,9 @@ pub use dreamwebkit_migrate as migrate;
 pub use migrate_all::{migrate_all, pending_all};
 #[cfg(feature = "postgres")]
 pub use migration_module::MigrationModule;
+
+#[cfg(feature = "cron")]
+pub use dreamwebkit_cron as cron;
 
 #[cfg(feature = "email")]
 pub use dreamwebkit_email as email;
