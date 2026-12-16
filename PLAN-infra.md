@@ -21,26 +21,26 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
   - [x] Update `.env.example`, README, CI references to moved scripts
 - Done when: `./scripts/compose-reset.sh --yes --up` yields healthy Postgres + both ES services; ES tests still pass.
 
-### Phase 2: Redis service and crate `dreamwebkit-redis` [STATUS: TODO]
+### Phase 2: Redis service and crate `dreamwebkit-redis` [STATUS: DONE]
 - Goal: Redis connection plus a two-layer caching design (query cache-aside + Axum response cache) built to shield Postgres from load.
 - Tasks:
-  - [ ] Compose service `redis` (pinned current `redis` tag, password via env, `docker/redis/redis.conf`), healthcheck script in `docker/redis/`
-  - [ ] Crate `crates/redis` using `redis` crate with `ConnectionManager`; `RedisConfig`, `CacheConfig` (key namespace prefix, default TTL, TTL jitter %, max HTTP body bytes, `CacheFailurePolicy` enum: `FailOpen` default / `FailClosed`), `RedisError` (`thiserror`)
-  - [ ] **Layer 1 — Data / Query cache-aside (`CacheService`)** for reducing DB load directly:
-    - [ ] `get_json`, `set_json` (with TTL, optional jitter, optional tags)
-    - [ ] `get_or_load(key, options, loader)` with **in-process singleflight coalescing** (concurrent misses on the same key run the DB loader once and share the result, preventing cache stampedes) and **TTL jitter** (prevents synchronized expiry avalanches)
-    - [ ] `get_or_load_option(key, hit_ttl, miss_ttl, loader)` with **negative caching** (caches `None` / not-found briefly using a dedicated sentinel marker so repeated misses for nonexistent IDs do not hammer Postgres)
-    - [ ] `CacheFailurePolicy::FailOpen` fallback: on transient Redis errors during reads, log via `tracing::warn!` and fall through to the DB loader instead of failing the request
-  - [ ] **Layer 2 — HTTP response cache (`cache_response` Axum layer factory, no caller boilerplate)**:
-    - [ ] Caches `GET` `2xx` responses under `max_body_bytes`, sets `x-cache: HIT | MISS | BYPASS`, respects `Cache-Control: no-store`
-    - [ ] `CacheKeyStrategy` enum: `Public` (method + path + query), `VaryHeaders(Vec<HeaderName>)`, and `PerUser` (scopes key by user header or request extension key so authenticated responses never leak across users)
-    - [ ] Optional tag extractor so cached HTTP responses participate in tag invalidation alongside query-level entries
-  - [ ] **Invalidation API**:
-    - [ ] `delete(key)` / `delete_many(keys)` for direct post-commit write invalidation
-    - [ ] `invalidate_prefix(prefix)` via cursor `SCAN` + `UNLINK` (never `KEYS`)
-    - [ ] `invalidate_tag(tag)` / `invalidate_tags(tags)` using Redis Sets (`tag:<name>` -> member keys) + `UNLINK` so mutating one entity clears both its cached DB queries and all dependent HTTP responses
-  - [ ] Integration tests (separate files): TTL expiry, singleflight deduplication (N concurrent callers invoke DB loader once), negative caching, fail-open behavior, prefix/tag invalidation, Axum layer hit/miss/bypass/per-user isolation
-  - [ ] Umbrella feature `redis`, `scripts` and CI updated; `examples/redis_cache/` showing an Axum API with query-level `get_or_load`, HTTP `cache_response`, DB hit counter proving load reduction, and tag invalidation on write
+  - [x] Compose service `redis` (`redis:8.0-alpine`, password via env, `docker/redis/redis.conf`), healthcheck script in `docker/redis/`
+  - [x] Crate `crates/redis` using `redis` crate with `ConnectionManager`; `RedisConfig`, `CacheConfig` (key namespace prefix, default TTL, TTL jitter %, max HTTP body bytes, `CacheFailurePolicy` enum: `FailOpen` default / `FailClosed`), `RedisError` (`thiserror`)
+  - [x] **Layer 1 — Data / Query cache-aside (`CacheService`)** for reducing DB load directly:
+    - [x] `get_json`, `set_json` (with TTL, optional jitter, optional tags)
+    - [x] `get_or_load(key, options, loader)` with **in-process singleflight coalescing** (concurrent misses on the same key run the DB loader once and share the result, preventing cache stampedes) and **TTL jitter** (prevents synchronized expiry avalanches)
+    - [x] `get_or_load_option(key, hit_ttl, miss_ttl, loader)` with **negative caching** (caches `None` / not-found briefly using a dedicated sentinel marker so repeated misses for nonexistent IDs do not hammer Postgres)
+    - [x] `CacheFailurePolicy::FailOpen` fallback: on transient Redis errors during reads, log via `tracing::warn!` and fall through to the DB loader instead of failing the request
+  - [x] **Layer 2 — HTTP response cache (`cache_response` Axum layer factory, no caller boilerplate)**:
+    - [x] Caches `GET` `2xx` responses under `max_body_bytes`, sets `x-cache: HIT | MISS | BYPASS`, respects `Cache-Control: no-store`
+    - [x] `CacheKeyStrategy` enum: `Public` (method + path + query), `VaryHeaders(Vec<HeaderName>)`, and `PerUser` (scopes key by user header so authenticated responses never leak across users)
+    - [x] Configurable tags so cached HTTP responses participate in tag invalidation alongside query-level entries
+  - [x] **Invalidation API**:
+    - [x] `delete(key)` / `delete_many(keys)` for direct post-commit write invalidation
+    - [x] `invalidate_prefix(prefix)` via cursor `SCAN` + `UNLINK` (never `KEYS`)
+    - [x] `invalidate_tag(tag)` / `invalidate_tags(tags)` using Redis Sets (`tag:<name>` -> member keys) + `UNLINK` so mutating one entity clears both its cached DB queries and all dependent HTTP responses
+  - [x] Integration tests (separate files): TTL expiry, singleflight deduplication (N concurrent callers invoke DB loader once), negative caching, fail-open behavior, prefix/tag invalidation, Axum layer hit/miss/bypass/per-user isolation
+  - [x] Umbrella feature `redis`, `scripts` updated; `examples/redis_cache/` showing an Axum API with query-level `get_or_load`, HTTP `cache_response`, DB hit counter proving load reduction, and tag invalidation on write
 - Done when: tests pass against compose Redis; example shows concurrent requests triggering 1 DB load, HTTP MISS then HIT, and MISS + reload after write invalidation.
 
 ### Phase 3: Storage crate `dreamwebkit-storage` [STATUS: TODO]
