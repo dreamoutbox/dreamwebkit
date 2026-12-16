@@ -13,6 +13,16 @@ pub enum EventType {
     PaymentIntentSucceeded,
     /// `payment_intent.payment_failed`
     PaymentIntentPaymentFailed,
+    /// `customer.subscription.created`
+    CustomerSubscriptionCreated,
+    /// `customer.subscription.updated`
+    CustomerSubscriptionUpdated,
+    /// `customer.subscription.deleted`
+    CustomerSubscriptionDeleted,
+    /// `invoice.paid`
+    InvoicePaid,
+    /// `invoice.payment_failed`
+    InvoicePaymentFailed,
     /// Any other Stripe event type string not explicitly enumerated.
     Other(String),
 }
@@ -26,6 +36,11 @@ impl EventType {
             Self::ChargeRefunded => "charge.refunded",
             Self::PaymentIntentSucceeded => "payment_intent.succeeded",
             Self::PaymentIntentPaymentFailed => "payment_intent.payment_failed",
+            Self::CustomerSubscriptionCreated => "customer.subscription.created",
+            Self::CustomerSubscriptionUpdated => "customer.subscription.updated",
+            Self::CustomerSubscriptionDeleted => "customer.subscription.deleted",
+            Self::InvoicePaid => "invoice.paid",
+            Self::InvoicePaymentFailed => "invoice.payment_failed",
             Self::Other(raw) => raw.as_str(),
         }
     }
@@ -38,6 +53,11 @@ impl EventType {
             "charge.refunded" => Self::ChargeRefunded,
             "payment_intent.succeeded" => Self::PaymentIntentSucceeded,
             "payment_intent.payment_failed" => Self::PaymentIntentPaymentFailed,
+            "customer.subscription.created" => Self::CustomerSubscriptionCreated,
+            "customer.subscription.updated" => Self::CustomerSubscriptionUpdated,
+            "customer.subscription.deleted" => Self::CustomerSubscriptionDeleted,
+            "invoice.paid" => Self::InvoicePaid,
+            "invoice.payment_failed" => Self::InvoicePaymentFailed,
             other => Self::Other(other.to_owned()),
         }
     }

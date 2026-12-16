@@ -96,14 +96,14 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Tests with signed fixtures for `checkout.session.completed` and `charge.refunded`
 - Done when: tests pass.
 
-### Phase 10: stripe::subscription module [STATUS: TODO]
+### Phase 10: stripe::subscription module [STATUS: DONE]
 - Goal: subscriptions in a separate feature-gated submodule.
 - Tasks:
-  - [ ] Checkout session in `subscription` mode (price id, quantity, trial days), customer portal session
-  - [ ] Cancel (immediate or at period end), change plan/price, get subscription
-  - [ ] Events: `customer.subscription.created/updated/deleted`, `invoice.paid`, `invoice.payment_failed` added to `EventType`
-  - [ ] Migration `subscriptions` (integer PK, `user_id` FK to `users.id`, stripe ids, status, period end); `subscription::migrate`; repository + helper to sync from webhook events
-  - [ ] Tests (wiremock + Postgres)
+  - [x] Checkout session in `subscription` mode (price id, quantity, trial days), customer portal session
+  - [x] Cancel (immediate or at period end), change plan/price, get subscription
+  - [x] Events: `customer.subscription.created/updated/deleted`, `invoice.paid`, `invoice.payment_failed` added to `EventType`
+  - [x] Migration `subscriptions` (integer PK, `user_id` FK to `users.id`, stripe ids, status, period end); `subscription::migrate`; repository + helper to sync from webhook events
+  - [x] Tests (wiremock + Postgres)
 - Done when: tests pass; building without `subscription` feature still works.
 
 ### Phase 11: search core (Elasticsearch) [STATUS: TODO]

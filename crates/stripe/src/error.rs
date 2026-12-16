@@ -36,4 +36,9 @@ pub enum StripeError {
     /// A registered webhook event handler returned an error.
     #[error("stripe webhook handler failed: {0}")]
     WebhookHandler(String),
+
+    /// Underlying PostgreSQL error while persisting or syncing subscriptions.
+    #[cfg(feature = "subscription")]
+    #[error("database error: {0}")]
+    Database(#[from] sqlx::Error),
 }

@@ -12,9 +12,10 @@ categories = ["web-programming::http-server", "api-bindings"]
 [features]
 default = ["axum"]
 axum = ["dep:axum", "dep:http"]
-subscription = ["dep:dreamwebkit-migrate", "dep:sqlx"]
+subscription = ["dep:async-trait", "dep:dreamwebkit-migrate", "dep:sqlx"]
 
 [dependencies]
+async-trait = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 chrono.workspace = true
 dreamwebkit-migrate = { workspace = true, optional = true }
@@ -30,8 +31,10 @@ thiserror.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+dreamwebkit-user.workspace = true
 tokio.workspace = true
 tower.workspace = true
+uuid.workspace = true
 wiremock = "0.6"
 
 [lints]

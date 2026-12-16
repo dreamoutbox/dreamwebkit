@@ -235,6 +235,30 @@ impl StripeService {
         let response = req.send().await?;
         parse_stripe_response(response).await
     }
+
+    #[cfg(feature = "subscription")]
+    pub(crate) async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, StripeError> {
+        let url = format!("{}{path}", self.base_url);
+        let response = self
+            .http
+            .get(&url)
+            .bearer_auth(&self.secret_key)
+            .send()
+            .await?;
+        parse_stripe_response(response).await
+    }
+
+    #[cfg(feature = "subscription")]
+    pub(crate) async fn delete<T: DeserializeOwned>(&self, path: &str) -> Result<T, StripeError> {
+        let url = format!("{}{path}", self.base_url);
+        let response = self
+            .http
+            .delete(&url)
+            .bearer_auth(&self.secret_key)
+            .send()
+            .await?;
+        parse_stripe_response(response).await
+    }
 }
 
 impl fmt::Debug for StripeService {
