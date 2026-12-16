@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Verifies rustdoc generation with warnings denied, checks that packaged crate
-# tarballs include embedded SQL migrations, and runs `cargo publish --dry-run`.
+# tarballs include embedded SQL migrations and README files, and runs
+# `cargo publish --dry-run`.
 #
 # Usage:
 #   ./scripts/package-check.sh
@@ -19,6 +20,28 @@ fi
 
 echo "==> Checking rustdoc (warnings denied)..."
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
+
+echo "==> Verifying README.md is included in all packaged crate file lists..."
+LEAF_CRATES=(
+  dreamwebkit-migrate
+  dreamwebkit-email
+  dreamwebkit-user
+  dreamwebkit-stripe
+  dreamwebkit-search
+  dreamwebkit-cron
+  dreamwebkit-redis
+  dreamwebkit-storage
+  dreamwebkit-kafka
+  dreamwebkit-mqtt
+)
+
+for crate in "${LEAF_CRATES[@]}"; do
+  FILES="$(cargo package --list -p "${crate}" "${EXTRA_ARGS[@]}")"
+  echo "${FILES}" | grep -qE "^README\.md$"
+done
+
+ROOT_FILES="$(cargo package --list -p dreamwebkit "${EXTRA_ARGS[@]}")"
+echo "${ROOT_FILES}" | grep -qE "^README\.md$"
 
 echo "==> Verifying embedded SQL migrations are included in packaged file lists..."
 USER_FILES="$(cargo package --list -p dreamwebkit-user "${EXTRA_ARGS[@]}")"

@@ -12,6 +12,26 @@ env:
   ELASTICSEARCH_SECURE_URL: https://localhost:9201
   ELASTIC_PASSWORD: dream_elastic_pass
   ELASTICSEARCH_CA_CERT: .certs/elasticsearch/ca/ca.crt
+  REDIS_PASSWORD: dream_redis_pass
+  REDIS_URL: redis://:dream_redis_pass@localhost:6379
+  RUSTFS_ACCESS_KEY: rustfs
+  RUSTFS_SECRET_KEY: dream_rustfs_pass
+  STORAGE_ENDPOINT: http://localhost:9000
+  STORAGE_REGION: us-east-1
+  STORAGE_BUCKET: dreamwebkit
+  STORAGE_PATH_STYLE: "true"
+  KAFKA_BROKERS: localhost:9092
+  KAFKA_SECURE_BROKERS: localhost:9093
+  KAFKA_USERNAME: dream_kafka
+  KAFKA_PASSWORD: dream_kafka_pass
+  KAFKA_TLS_PASSWORD: dream_kafka_tls_pass
+  KAFKA_CA_CERT: .certs/kafka/ca/ca.crt
+  MQTT_HOST: localhost
+  MQTT_PORT: "1883"
+  MQTT_SECURE_PORT: "8883"
+  MQTT_USERNAME: dream
+  MQTT_PASSWORD: dream_mqtt_pass
+  MQTT_CA_CERT: .certs/mqtt/ca/ca.crt
 
 jobs:
   check-and-test:
@@ -19,6 +39,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Update apt package index
+        run: sudo apt-get update
+
+      - name: Install native build dependencies for rdkafka
+        run: sudo apt-get install -y cmake pkg-config libssl-dev libsasl2-dev
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -31,17 +57,20 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Start infrastructure services
+        run: ./scripts/compose-up.sh
+
       - name: Lint (rustfmt and clippy)
         run: ./scripts/lint.sh
 
-      - name: Build feature matrix and examples
+      - name: Build feature matrix
         run: ./scripts/build.sh
-
-      - name: Start Postgres and Elasticsearch services
-        run: ./scripts/compose-up.sh
 
       - name: Run test suite and doctests
         run: ./scripts/test.sh
+
+      - name: Build all examples with all features
+        run: cargo build --examples --all-features
 
       - name: Verify docs, package lists, and publish dry-run
         run: ./scripts/package-check.sh
