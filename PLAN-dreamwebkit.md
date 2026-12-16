@@ -53,12 +53,12 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Integration tests (separate file) on in-memory and Postgres repos
 - Done when: tests pass; duplicate email, wrong password and unknown user (same error) covered; a test table in the consumer style with FK to `users.id` works.
 
-### Phase 5: JWT auth (axum) [STATUS: TODO]
+### Phase 5: JWT auth (axum) [STATUS: DONE]
 - Goal: sign tokens and authenticate requests.
 - Tasks:
-  - [ ] `JwtConfig` (secret, issuer, ttl), `sign_jwt(user)`, `verify_jwt`
-  - [ ] Axum middleware + `AuthUser` extractor from `Authorization: Bearer`
-  - [ ] Tests with `tower::ServiceExt`: valid, expired, tampered, missing
+  - [x] `JwtConfig` (secret, issuer, ttl), `sign_jwt(user)`, `verify_jwt`
+  - [x] Axum middleware + `AuthUser` extractor from `Authorization: Bearer`
+  - [x] Tests with `tower::ServiceExt`: valid, expired, tampered, missing
 - Done when: tests pass.
 
 ### Phase 6: Session-cookie auth and logout (axum) [STATUS: TODO]

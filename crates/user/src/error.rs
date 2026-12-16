@@ -28,6 +28,14 @@ pub enum UserError {
     #[error("password hashing error: {0}")]
     PasswordHash(String),
 
+    /// JWT or session token is malformed, unsigned, or failed signature/issuer validation.
+    #[error("invalid token: {0}")]
+    InvalidToken(String),
+
+    /// JWT or session token has expired.
+    #[error("token has expired")]
+    TokenExpired,
+
     /// Underlying PostgreSQL failure.
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),

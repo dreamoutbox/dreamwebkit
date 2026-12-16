@@ -18,13 +18,17 @@ repository = "https://github.com/dreamoutbox/dreamwebkit"
 [workspace.dependencies]
 argon2 = "0.5"
 async-trait = "0.1"
+axum = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
 dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
 dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
 hex = "0.4"
+http = "1"
+jsonwebtoken = "9"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 sha2 = "0.10"
 sqlx = { version = "0.8", default-features = false, features = [
     "runtime-tokio",
@@ -35,6 +39,7 @@ sqlx = { version = "0.8", default-features = false, features = [
 ] }
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }
 tracing = "0.1"
 uuid = { version = "1", features = ["v4", "serde"] }
 

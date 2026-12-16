@@ -1,13 +1,17 @@
 //! User management, authentication, sessions, JWT, and password reset.
 
+#[cfg(feature = "axum")]
+pub mod axum;
 pub mod credential;
 mod error;
+mod jwt;
 mod migrations;
 mod model;
 mod repository;
 mod service;
 
 pub use error::UserError;
+pub use jwt::{JwtClaims, JwtConfig, JwtService, sign_jwt, verify_jwt};
 pub use migrations::{migrate, pending_migrations};
 pub use model::{NewUser, User};
 pub use repository::{InMemoryUserRepository, PgUserRepository, UserRepository};
