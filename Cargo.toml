@@ -10,6 +10,7 @@ members = [
     "crates/cron",
     "crates/redis",
     "crates/storage",
+    "crates/kafka",
 ]
 
 [workspace.package]
@@ -27,6 +28,7 @@ axum = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
 cron = "0.15"
 dreamwebkit-cron = { version = "0.1.0", path = "crates/cron" }
+dreamwebkit-kafka = { version = "0.1.0", path = "crates/kafka" }
 dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
 dreamwebkit-email = { version = "0.1.0", path = "crates/email", default-features = false }
 dreamwebkit-redis = { version = "0.1.0", path = "crates/redis", default-features = false }
@@ -50,6 +52,7 @@ opendal = { version = "0.55", default-features = false, features = [
     "services-s3",
     "executors-tokio",
 ] }
+rdkafka = { version = "0.38", features = ["cmake-build", "ssl"] }
 redis = { version = "1", default-features = false, features = [
     "tokio-comp",
     "connection-manager",
@@ -121,9 +124,11 @@ search = ["dep:dreamwebkit-search"]
 cron = ["dep:dreamwebkit-cron"]
 redis = ["dep:dreamwebkit-redis"]
 storage = ["dep:dreamwebkit-storage"]
+kafka = ["dep:dreamwebkit-kafka"]
 
 [dependencies]
 dreamwebkit-cron = { workspace = true, optional = true }
+dreamwebkit-kafka = { workspace = true, optional = true }
 dreamwebkit-migrate = { workspace = true, optional = true }
 dreamwebkit-email = { workspace = true, optional = true }
 dreamwebkit-redis = { workspace = true, optional = true }
@@ -209,6 +214,21 @@ required-features = ["redis", "axum"]
 name = "storage_presign"
 path = "examples/storage_presign/main.rs"
 required-features = ["storage", "axum"]
+
+[[example]]
+name = "kafka_server"
+path = "examples/kafka/server.rs"
+required-features = ["kafka", "axum"]
+
+[[example]]
+name = "kafka_producer"
+path = "examples/kafka/producer.rs"
+required-features = ["kafka"]
+
+[[example]]
+name = "kafka_consumer"
+path = "examples/kafka/consumer.rs"
+required-features = ["kafka"]
 
 [lints]
 workspace = true

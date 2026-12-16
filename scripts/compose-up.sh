@@ -47,6 +47,26 @@ if [[ ! -f "${ES_CA_CERT}" || ! -f "${ES_NODE_CERT}" || ! -f "${ES_NODE_KEY}" ]]
     elasticsearch:9.4.10
 fi
 
+KAFKA_CERTS_DIR="${ROOT_DIR}/.certs/kafka"
+KAFKA_CA_CERT="${KAFKA_CERTS_DIR}/ca/ca.crt"
+KAFKA_KEYSTORE="${KAFKA_CERTS_DIR}/kafka-secure/kafka.keystore.p12"
+KAFKA_TRUSTSTORE="${KAFKA_CERTS_DIR}/kafka-secure/kafka.truststore.p12"
+
+mkdir -p "${KAFKA_CERTS_DIR}"
+
+if [[ ! -f "${KAFKA_CA_CERT}" || ! -f "${KAFKA_KEYSTORE}" || ! -f "${KAFKA_TRUSTSTORE}" ]]; then
+  if [[ "$(id -u)" -ne 1000 ]]; then
+    chmod 777 "${KAFKA_CERTS_DIR}"
+  fi
+
+  docker run --rm --user 1000:1000 \
+    -e "KAFKA_TLS_PASSWORD=${KAFKA_TLS_PASSWORD:-dream_kafka_tls_pass}" \
+    -v "${KAFKA_CERTS_DIR}:/certs" \
+    -v "${ROOT_DIR}/docker/kafka/setup-certs.sh:/scripts/setup-certs.sh:ro" \
+    --entrypoint /scripts/setup-certs.sh \
+    apache/kafka:3.9.0
+fi
+
 if [[ -n "${WAIT_FLAG}" ]]; then
   docker compose up -d --wait
   "${ROOT_DIR}/docker/rustfs/init-bucket.sh"

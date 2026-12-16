@@ -24,3 +24,6 @@ cargo clippy -p dreamwebkit --no-default-features --features "redis,axum" --all-
 cargo clippy -p dreamwebkit-storage --all-targets -- -D warnings
 cargo clippy -p dreamwebkit --no-default-features --features storage --all-targets -- -D warnings
 cargo clippy -p dreamwebkit --no-default-features --features "storage,axum" --all-targets -- -D warnings
+cargo clippy -p dreamwebkit-kafka --all-targets -- -D warnings
+cargo clippy -p dreamwebkit --no-default-features --features kafka --all-targets -- -D warnings
+cargo clippy -p dreamwebkit --no-default-features --features "kafka,axum" --all-targets -- -D warnings

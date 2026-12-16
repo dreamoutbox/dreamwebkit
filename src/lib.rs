@@ -2,7 +2,7 @@
 //!
 //! Each topic is available either as a standalone workspace crate (`dreamwebkit-user`,
 //! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-cron`,
-//! `dreamwebkit-redis`, `dreamwebkit-storage`, `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
+//! `dreamwebkit-redis`, `dreamwebkit-storage`, `dreamwebkit-kafka`, `dreamwebkit-migrate`) or re-exported through this umbrella crate behind feature flags:
 //! - `email`: pluggable outbound email abstraction (`EmailSender`) and `MockEmailSender`.
 //! - `smtp`: SMTP email sender implementation via `lettre` (implies `email`).
 //! - `user`: user model, registration, authentication, JWT, sessions, password reset (implies `postgres`, `email`).
@@ -12,6 +12,7 @@
 //! - `cron`: UTC 6-field cron job scheduler (`CronJobService`, `cronjob_register`) with overlap protection, panic isolation, and graceful shutdown.
 //! - `redis`: Redis caching service with TTL jitter, singleflight stampede protection, negative caching, tag/prefix invalidation, and Axum response cache middleware.
 //! - `storage`: S3-compatible object storage service (`StorageService`) and presigned upload/download URL generation via OpenDAL.
+//! - `kafka`: Kafka producer, consumer, and topic admin client (`KafkaProducer`, `KafkaConsumer`, `KafkaAdmin`) supporting `PLAINTEXT` and `SASL_SSL` (`SCRAM-SHA-512`).
 //! - `axum` (enabled by default): Axum extractors, middleware, and handlers.
 
 #[cfg(feature = "postgres")]
@@ -31,6 +32,9 @@ pub use dreamwebkit_cron as cron;
 
 #[cfg(feature = "email")]
 pub use dreamwebkit_email as email;
+
+#[cfg(feature = "kafka")]
+pub use dreamwebkit_kafka as kafka;
 
 #[cfg(feature = "redis")]
 pub use dreamwebkit_redis as redis;
