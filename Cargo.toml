@@ -1,0 +1,40 @@
+[package]
+name = "dreamwebkit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Reusable Rust web building blocks for Axum and PostgreSQL: user auth, Stripe payments/subscriptions, and Elasticsearch."
+license = "MIT"
+repository = "https://github.com/dreamoutbox/dreamwebkit"
+keywords = ["axum", "postgres", "auth", "stripe", "elasticsearch"]
+categories = ["web-programming::http-server", "authentication", "database"]
+readme = "README.md"
+include = [
+    "src/**/*",
+    "migrations/**/*",
+    "Cargo.toml",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = ["axum"]
+axum = []
+user = []
+smtp = ["user"]
+stripe = []
+subscription = ["stripe"]
+search = []
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+unwrap_used = "deny"
+expect_used = "deny"

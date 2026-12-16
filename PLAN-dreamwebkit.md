@@ -15,13 +15,13 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
 
 ## Phases
 
-### Phase 1: Crate scaffold, compose and scripts [STATUS: TODO]
+### Phase 1: Crate scaffold, compose and scripts [STATUS: DONE]
 - Goal: Buildable empty crate with tooling and dev services.
 - Tasks:
-  - [ ] `Cargo.toml` (package metadata for crates.io, feature flags above), `src/lib.rs`, empty feature-gated module files
-  - [ ] `rust-toolchain.toml`, `.gitignore`, `.env.example`, rustfmt/clippy config, `LICENSE`
-  - [ ] `docker-compose.yml`: keep `elasticsearch` (dev, security off) and add `elasticsearch-secure` (security on, `ELASTIC_PASSWORD`, TLS, different host port e.g. 9201, own volume); put any multi-step healthcheck/setup in a script file under `scripts/`
-  - [ ] `scripts/`: `compose-up.sh`, `compose-down.sh`, `build.sh`, `test.sh` (all feature combos), `lint.sh` (header comment + usage)
+  - [x] `Cargo.toml` (package metadata for crates.io, feature flags above), `src/lib.rs`, empty feature-gated module files
+  - [x] `rust-toolchain.toml`, `.gitignore`, `.env.example`, rustfmt/clippy config, `LICENSE`
+  - [x] `docker-compose.yml`: keep `elasticsearch` (dev, security off) and add `elasticsearch-secure` (security on, `ELASTIC_PASSWORD`, TLS, different host port e.g. 9201, own volume); put any multi-step healthcheck/setup in a script file under `scripts/`
+  - [x] `scripts/`: `compose-up.sh`, `compose-down.sh`, `build.sh`, `test.sh` (all feature combos), `lint.sh` (header comment + usage)
 - Done when: `scripts/build.sh` and `scripts/test.sh` pass; `scripts/compose-up.sh` brings up both ES services healthy.
 
 ### Phase 2: Migration runner [STATUS: TODO]

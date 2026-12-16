@@ -9,6 +9,11 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dream} -d ${POSTGRES_DB:-dream}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   adminer:
     image: adminer:latest
@@ -23,17 +28,57 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
-      - ES_JAVA_OPTS=-Xms1024m -Xmx1024m
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
     ports:
-      - "9200:9200"
+      - "${ELASTICSEARCH_PORT:-9200}:9200"
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
     healthcheck:
-      test: [ "CMD-SHELL", "curl -s -f http://localhost:9200/ || exit 1" ]
+      test: ["CMD", "curl", "-sf", "http://localhost:9200/"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 15
+
+  elasticsearch-cert-setup:
+    image: elasticsearch:9.4.10
+    user: "1000:1000"
+    entrypoint: ["/scripts/es-setup-certs.sh"]
+    volumes:
+      - ./.certs/elasticsearch:/certs
+      - ./scripts/es-setup-certs.sh:/scripts/es-setup-certs.sh:ro
+
+  elasticsearch-secure:
+    image: elasticsearch:9.4.10
+    container_name: elasticsearch-secure
+    depends_on:
+      elasticsearch-cert-setup:
+        condition: service_completed_successfully
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=true
+      - xpack.security.http.ssl.key=/usr/share/elasticsearch/config/certs/elasticsearch-secure/elasticsearch-secure.key
+      - xpack.security.http.ssl.certificate=/usr/share/elasticsearch/config/certs/elasticsearch-secure/elasticsearch-secure.crt
+      - xpack.security.http.ssl.certificate_authorities=/usr/share/elasticsearch/config/certs/ca/ca.crt
+      - xpack.security.transport.ssl.enabled=true
+      - xpack.security.transport.ssl.key=/usr/share/elasticsearch/config/certs/elasticsearch-secure/elasticsearch-secure.key
+      - xpack.security.transport.ssl.certificate=/usr/share/elasticsearch/config/certs/elasticsearch-secure/elasticsearch-secure.crt
+      - xpack.security.transport.ssl.certificate_authorities=/usr/share/elasticsearch/config/certs/ca/ca.crt
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-dream_elastic_pass}
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "${ELASTICSEARCH_SECURE_PORT:-9201}:9200"
+    volumes:
+      - elasticsearch_secure_data:/usr/share/elasticsearch/data
+      - ./.certs/elasticsearch:/usr/share/elasticsearch/config/certs:ro
+      - ./scripts/es-secure-healthcheck.sh:/scripts/es-secure-healthcheck.sh:ro
+    healthcheck:
+      test: ["CMD", "/scripts/es-secure-healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
 
 volumes:
   pgdata:
   elasticsearch_data:
+  elasticsearch_secure_data:
