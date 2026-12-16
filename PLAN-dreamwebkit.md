@@ -24,12 +24,12 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] `scripts/`: `compose-up.sh`, `compose-down.sh`, `build.sh`, `test.sh` (all feature combos), `lint.sh` (header comment + usage)
 - Done when: `scripts/build.sh` and `scripts/test.sh` pass; `scripts/compose-up.sh` brings up both ES services healthy.
 
-### Phase 2: Migration runner [STATUS: TODO]
+### Phase 2: Migration runner [STATUS: DONE]
 - Goal: gorm-AutoMigrate-style function callable from app code.
 - Tasks:
-  - [ ] Shared `migrate` helper module: run embedded migrations for a named module with its own tracking table; `pending` check; checksum validation
-  - [ ] Public API: per-module `migrate(&pool)` and `dreamwebkit::migrate_all`
-  - [ ] Integration tests (Postgres): fresh DB, re-run is no-op, partial applied, checksum mismatch errors, coexists with consumer's own sqlx migrations
+  - [x] Shared `migrate` helper module: run embedded migrations for a named module with its own tracking table; `pending` check; checksum validation
+  - [x] Public API: per-module `migrate(&pool)` and `dreamwebkit::migrate_all`
+  - [x] Integration tests (Postgres): fresh DB, re-run is no-op, partial applied, checksum mismatch errors, coexists with consumer's own sqlx migrations
 - Done when: tests pass against compose Postgres.
 
 ### Phase 3: user domain and password hashing [STATUS: TODO]

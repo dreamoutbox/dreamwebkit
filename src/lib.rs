@@ -11,7 +11,16 @@
 //! - `axum` (enabled by default): Axum extractors, middleware, and handlers.
 
 #[cfg(feature = "postgres")]
+mod migrate_all;
+#[cfg(feature = "postgres")]
+mod migration_module;
+
+#[cfg(feature = "postgres")]
 pub use dreamwebkit_migrate as migrate;
+#[cfg(feature = "postgres")]
+pub use migrate_all::{migrate_all, pending_all};
+#[cfg(feature = "postgres")]
+pub use migration_module::MigrationModule;
 
 #[cfg(feature = "search")]
 pub use dreamwebkit_search as search;

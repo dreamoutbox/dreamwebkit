@@ -20,6 +20,19 @@ dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
 dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
+hex = "0.4"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "chrono",
+    "uuid",
+] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -55,7 +68,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 [features]
 default = ["axum"]
 axum = ["dreamwebkit-user?/axum", "dreamwebkit-stripe?/axum"]
-postgres = ["dep:dreamwebkit-migrate"]
+postgres = ["dep:dreamwebkit-migrate", "dep:sqlx"]
 user = ["postgres", "dep:dreamwebkit-user"]
 smtp = ["user", "dreamwebkit-user/smtp"]
 stripe = ["dep:dreamwebkit-stripe"]
@@ -67,6 +80,11 @@ dreamwebkit-migrate = { workspace = true, optional = true }
 dreamwebkit-user = { workspace = true, optional = true }
 dreamwebkit-stripe = { workspace = true, optional = true }
 dreamwebkit-search = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio.workspace = true
+uuid.workspace = true
 
 [lints]
 workspace = true

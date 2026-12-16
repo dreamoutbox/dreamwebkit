@@ -12,9 +12,11 @@ categories = ["web-programming::http-server", "api-bindings"]
 [features]
 default = ["axum"]
 axum = []
-subscription = []
+subscription = ["dep:dreamwebkit-migrate", "dep:sqlx"]
 
 [dependencies]
+dreamwebkit-migrate = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
 
 [lints]
 workspace = true

@@ -1,0 +1,17 @@
+use dreamwebkit_migrate::{MigrateError, Migration, MigrationReport, MigrationRunner};
+use sqlx::PgPool;
+
+const MIGRATIONS: &[Migration] = &[];
+
+const RUNNER: MigrationRunner =
+    MigrationRunner::new("user", "_dreamwebkit_user_migrations", MIGRATIONS);
+
+/// Applies all pending database migrations for the `user` module.
+pub async fn migrate(pool: &PgPool) -> Result<MigrationReport, MigrateError> {
+    RUNNER.migrate(pool).await
+}
+
+/// Returns migrations for the `user` module that have not yet been applied.
+pub async fn pending_migrations(pool: &PgPool) -> Result<Vec<Migration>, MigrateError> {
+    RUNNER.pending(pool).await
+}
