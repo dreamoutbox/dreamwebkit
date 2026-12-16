@@ -6,7 +6,7 @@ use anyhow::Result;
 use axum::extract::State;
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
-use axum::{Json, Router, middleware};
+use axum::{Json, Router};
 use dreamwebkit::user::axum::{AuthUser, jwt_auth_middleware};
 use dreamwebkit::user::{
     JwtConfig, JwtService, LoginIdentifier, PgUserRepository, UserError, UserService, migrate,
@@ -108,7 +108,7 @@ async fn main() -> Result<()> {
 
     let protected = Router::new()
         .route("/me", get(me))
-        .layer(middleware::from_fn_with_state(jwt, jwt_auth_middleware));
+        .layer(jwt_auth_middleware(jwt));
 
     let app = Router::new()
         .route("/register", post(register))

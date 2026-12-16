@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
 use axum::routing::get;
-use axum::{Json, Router, middleware};
+use axum::{Json, Router};
 use chrono::Utc;
 use dreamwebkit_user::axum::{AuthUser, jwt_auth_middleware};
 use dreamwebkit_user::{JwtClaims, JwtConfig, JwtService, User};
@@ -33,7 +33,7 @@ async fn protected_me(user: AuthUser) -> Json<AuthUser> {
 fn build_app(jwt: JwtService) -> Router {
     Router::new()
         .route("/me", get(protected_me))
-        .layer(middleware::from_fn_with_state(jwt, jwt_auth_middleware))
+        .layer(jwt_auth_middleware(jwt))
 }
 
 #[tokio::test]

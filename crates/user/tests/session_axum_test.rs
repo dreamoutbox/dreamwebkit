@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::extract::State;
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
-use axum::{Json, Router, middleware};
+use axum::{Json, Router};
 use dreamwebkit_user::axum::{
     AuthUser, logout_session, session_auth_middleware, set_cookie_header,
 };
@@ -61,13 +61,9 @@ async fn logout_handler(State(state): State<AppState>, headers: HeaderMap) -> im
 }
 
 fn build_router(state: AppState) -> Router {
-    let protected =
-        Router::new()
-            .route("/me", get(me_handler))
-            .layer(middleware::from_fn_with_state(
-                state.sessions.clone(),
-                session_auth_middleware,
-            ));
+    let protected = Router::new()
+        .route("/me", get(me_handler))
+        .layer(session_auth_middleware(state.sessions.clone()));
 
     Router::new()
         .route("/login", post(login_handler))
@@ -260,10 +256,7 @@ async fn expired_session_cookie_is_rejected() {
 
     let app = Router::new()
         .route("/me", get(me_handler))
-        .layer(middleware::from_fn_with_state(
-            sessions,
-            session_auth_middleware,
-        ));
+        .layer(session_auth_middleware(sessions));
 
     let resp = app
         .oneshot(
