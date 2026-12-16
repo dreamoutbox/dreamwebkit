@@ -125,14 +125,14 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] `reqwest` fallback for anything the crate does not cover
 - Done when: integration tests pass for each op.
 
-### Phase 13: Examples [STATUS: TODO]
+### Phase 13: Examples [STATUS: DONE]
 - Goal: runnable per-topic examples.
 - Tasks:
-  - [ ] `examples/user_jwt/`, `examples/user_session/`, `examples/password_reset/`
-  - [ ] `examples/stripe_checkout/`, `examples/stripe_webhook/`, `examples/stripe_subscription/`
-  - [ ] `examples/search_basic/`, `examples/search_secure/`
-  - [ ] `examples/migrate/` (calling `migrate_all`) and `examples/extend_user/` (consumer table with FK to `users.id`)
-  - [ ] Each has a short README with run command and needed features/env
+  - [x] `examples/user_jwt/`, `examples/user_session/`, `examples/password_reset/`
+  - [x] `examples/stripe_checkout/`, `examples/stripe_webhook/`, `examples/stripe_subscription/`
+  - [x] `examples/search_basic/`, `examples/search_secure/`
+  - [x] `examples/migrate/` (calling `migrate_all`) and `examples/extend_user/` (consumer table with FK to `users.id`)
+  - [x] Each has a short README with run command and needed features/env
 - Done when: every example builds via `cargo build --examples --all-features`; key ones run against compose.
 
 ### Phase 14: Docs, CI, publish readiness [STATUS: TODO]
