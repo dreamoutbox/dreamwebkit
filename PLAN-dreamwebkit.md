@@ -106,13 +106,13 @@ Repo state: only `docker-compose.yml` (postgres:18, adminer, elasticsearch 9.x w
   - [x] Tests (wiremock + Postgres)
 - Done when: tests pass; building without `subscription` feature still works.
 
-### Phase 11: search core (Elasticsearch) [STATUS: TODO]
+### Phase 11: search core (Elasticsearch) [STATUS: DONE]
 - Goal: connect (dev and secure) and search.
 - Tasks:
-  - [ ] `SearchService::new(config)` using `elasticsearch` crate; `SearchConfig` with auth enum: None / Basic / ApiKey, optional CA cert and cert-verify toggle
-  - [ ] `search<T>(index, SearchRequest{text, fields, filters, from/size, sort, highlight})` returning typed hits + total
-  - [ ] Document any gap vs ES 9 and the `reqwest` fallback path (thin internal helper, used only when the crate lacks the call)
-  - [ ] Integration tests (separate file) against both compose ES services
+  - [x] `SearchService::new(config)` using `elasticsearch` crate; `SearchConfig` with auth enum: None / Basic / ApiKey, optional CA cert and cert-verify toggle
+  - [x] `search<T>(index, SearchRequest{text, fields, filters, from/size, sort, highlight})` returning typed hits + total
+  - [x] Document any gap vs ES 9 and the `reqwest` fallback path (thin internal helper, used only when the crate lacks the call)
+  - [x] Integration tests (separate file) against both compose ES services
 - Done when: index a doc then find it on both the dev and secure instances.
 
 ### Phase 12: search extras [STATUS: TODO]

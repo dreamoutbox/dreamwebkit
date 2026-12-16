@@ -24,6 +24,7 @@ dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
 dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
+elasticsearch = { version = "9.1.0-alpha.1", default-features = false, features = ["rustls-tls"] }
 hex = "0.4"
 hmac = "0.12"
 http = "1"
