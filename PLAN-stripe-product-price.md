@@ -61,12 +61,12 @@ Repo state: `dreamwebkit-stripe` (`crates/stripe`) supports one-time Checkout Se
   - [x] Add `wiremock` integration tests in `crates/stripe/tests/price_test.rs` covering recurring price creation, one-time / `$0` price creation, get, list (product/active/lookup_key/limit filters), update, archive, local validation errors (`unit_amount_cents < 0`, `interval_count == Some(0)`, `limit` out of `1..=100`, empty IDs), and Stripe API error mapping
 - Done when: `cargo nextest run --test-threads 1 --fail-fast -p dreamwebkit-stripe --test price_test` and `./scripts/lint.sh` pass.
 
-### Phase 4: Update `examples/stripe_subscription` and docs [STATUS: TODO]
+### Phase 4: Update `examples/stripe_subscription` and docs [STATUS: DONE]
 - Goal: Remove `STRIPE_PRICE_ID` from the subscription example by creating a Stripe Product and recurring Price first, and update crate/example documentation.
 - Tasks:
-  - [ ] Update `examples/stripe_subscription/main.rs`: remove `STRIPE_PRICE_ID`; when `STRIPE_SECRET_KEY` is set (non-empty and not `sk_test_replace...`), call `stripe.create_product(...)` for `"Pro Plan"`, call `stripe.create_price(...)` for a monthly recurring USD price (`1900` cents, `BillingInterval::Month`), pass the created `price.id` to `SubscriptionService::create_checkout_session`, and reuse that `price.id` (falling back to `"price_pro"` offline) in the local PostgreSQL webhook sync payload
-  - [ ] Update `examples/stripe_subscription/README.md`: remove `STRIPE_PRICE_ID` and document that the example creates a Product, recurring Price, and Checkout Session automatically when `STRIPE_SECRET_KEY` is provided
-  - [ ] Update `crates/stripe/README.md` to mention Product and Price CRUD support
+  - [x] Update `examples/stripe_subscription/main.rs`: remove `STRIPE_PRICE_ID`; when `STRIPE_SECRET_KEY` is set (non-empty and not `sk_test_replace...`), call `stripe.create_product(...)` for `"Pro Plan"`, call `stripe.create_price(...)` for a monthly recurring USD price (`1900` cents, `BillingInterval::Month`), pass the created `price.id` to `SubscriptionService::create_checkout_session`, and reuse that `price.id` (falling back to `"price_pro"` offline) in the local PostgreSQL webhook sync payload
+  - [x] Update `examples/stripe_subscription/README.md`: remove `STRIPE_PRICE_ID` and document that the example creates a Product, recurring Price, and Checkout Session automatically when `STRIPE_SECRET_KEY` is provided
+  - [x] Update `crates/stripe/README.md` to mention Product and Price CRUD support
 - Done when: `cargo build --examples --all-features`, `cargo nextest run --test-threads 1 --fail-fast -p dreamwebkit-stripe --test checkout_refund_test --test webhook_test --test product_test --test price_test`, `cargo test --doc -p dreamwebkit-stripe --all-features`, and `./scripts/lint.sh` all pass; `rg "STRIPE_PRICE_ID"` returns zero matches.
 
 ## Unknowns, risks, assumptions
