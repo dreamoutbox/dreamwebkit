@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 
+use crate::EmailError;
 use crate::EmailMessage;
-use crate::UserError;
 
 /// Pluggable outbound email sender interface.
 ///
@@ -10,5 +10,5 @@ use crate::UserError;
 #[async_trait]
 pub trait EmailSender: Send + Sync {
     /// Delivers a single [`EmailMessage`].
-    async fn send(&self, message: EmailMessage) -> Result<(), UserError>;
+    async fn send(&self, message: EmailMessage) -> Result<(), EmailError>;
 }

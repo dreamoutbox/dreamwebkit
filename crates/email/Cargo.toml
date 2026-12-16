@@ -1,0 +1,29 @@
+[package]
+name = "dreamwebkit-email"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pluggable outbound email sender abstraction with in-memory mock and optional SMTP (lettre) support."
+keywords = ["email", "smtp", "lettre", "mail"]
+categories = ["email", "web-programming"]
+readme = "README.md"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = []
+smtp = ["dep:lettre"]
+
+[dependencies]
+async-trait.workspace = true
+lettre = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

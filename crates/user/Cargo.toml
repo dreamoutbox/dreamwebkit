@@ -16,18 +16,17 @@ all-features = true
 [features]
 default = ["axum"]
 axum = ["dep:axum", "dep:http"]
-smtp = ["dep:lettre"]
 
 [dependencies]
 argon2.workspace = true
 async-trait.workspace = true
 axum = { workspace = true, optional = true }
 chrono.workspace = true
+dreamwebkit-email.workspace = true
 dreamwebkit-migrate.workspace = true
 hex.workspace = true
 http = { workspace = true, optional = true }
 jsonwebtoken.workspace = true
-lettre = { workspace = true, optional = true }
 serde.workspace = true
 sha2.workspace = true
 sqlx.workspace = true

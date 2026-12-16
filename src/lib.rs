@@ -1,10 +1,11 @@
 //! Reusable Rust web building blocks for Axum and PostgreSQL.
 //!
 //! Each topic is available either as a standalone workspace crate (`dreamwebkit-user`,
-//! `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-migrate`) or re-exported
-//! through this umbrella crate behind feature flags:
-//! - `user`: user model, registration, authentication, JWT, sessions, password reset.
-//! - `smtp`: SMTP email sender implementation via `lettre` (implies `user`).
+//! `dreamwebkit-email`, `dreamwebkit-stripe`, `dreamwebkit-search`, `dreamwebkit-migrate`) or
+//! re-exported through this umbrella crate behind feature flags:
+//! - `email`: pluggable outbound email abstraction (`EmailSender`) and `MockEmailSender`.
+//! - `smtp`: SMTP email sender implementation via `lettre` (implies `email`).
+//! - `user`: user model, registration, authentication, JWT, sessions, password reset (implies `postgres`, `email`).
 //! - `stripe`: Stripe checkout, refunds, and webhook verification/dispatch.
 //! - `subscription`: Stripe Billing subscriptions submodule (implies `stripe`).
 //! - `search`: Elasticsearch client wrapper with dev and secure cluster support.
@@ -21,6 +22,9 @@ pub use dreamwebkit_migrate as migrate;
 pub use migrate_all::{migrate_all, pending_all};
 #[cfg(feature = "postgres")]
 pub use migration_module::MigrationModule;
+
+#[cfg(feature = "email")]
+pub use dreamwebkit_email as email;
 
 #[cfg(feature = "search")]
 pub use dreamwebkit_search as search;

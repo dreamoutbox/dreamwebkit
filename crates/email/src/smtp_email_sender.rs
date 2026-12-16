@@ -3,11 +3,11 @@ use lettre::message::{Mailbox, MultiPart, SinglePart};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
+use crate::EmailError;
 use crate::EmailMessage;
 use crate::EmailSender;
 use crate::SmtpConfig;
 use crate::SmtpTlsMode;
-use crate::UserError;
 
 /// SMTP-backed [`EmailSender`] built on `lettre` (enabled via the `smtp` feature).
 #[derive(Clone)]
@@ -18,24 +18,24 @@ pub struct SmtpEmailSender {
 
 impl SmtpEmailSender {
     /// Builds an [`SmtpEmailSender`] from `config`.
-    pub fn new(config: &SmtpConfig) -> Result<Self, UserError> {
+    pub fn new(config: &SmtpConfig) -> Result<Self, EmailError> {
         let from: Mailbox = config
             .from
             .parse()
-            .map_err(|err| UserError::EmailDelivery(format!("invalid 'from' address: {err}")))?;
+            .map_err(|err| EmailError::InvalidAddress(format!("invalid 'from' address: {err}")))?;
 
         let mut builder = match config.tls {
             SmtpTlsMode::None => {
                 AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&config.host)
             }
-            SmtpTlsMode::StartTls => AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(
-                &config.host,
-            )
-            .map_err(|err| UserError::EmailDelivery(format!("smtp relay config error: {err}")))?,
-            SmtpTlsMode::ImplicitTls => AsyncSmtpTransport::<Tokio1Executor>::relay(&config.host)
-                .map_err(|err| {
-                UserError::EmailDelivery(format!("smtp relay config error: {err}"))
-            })?,
+            SmtpTlsMode::StartTls => {
+                AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&config.host)
+                    .map_err(|err| EmailError::Config(format!("smtp relay config error: {err}")))?
+            }
+            SmtpTlsMode::ImplicitTls => {
+                AsyncSmtpTransport::<Tokio1Executor>::relay(&config.host)
+                    .map_err(|err| EmailError::Config(format!("smtp relay config error: {err}")))?
+            }
         };
 
         builder = builder.port(config.port);
@@ -55,11 +55,11 @@ impl SmtpEmailSender {
 
 #[async_trait]
 impl EmailSender for SmtpEmailSender {
-    async fn send(&self, message: EmailMessage) -> Result<(), UserError> {
+    async fn send(&self, message: EmailMessage) -> Result<(), EmailError> {
         let to: Mailbox = message
             .to
             .parse()
-            .map_err(|err| UserError::EmailDelivery(format!("invalid 'to' address: {err}")))?;
+            .map_err(|err| EmailError::InvalidAddress(format!("invalid 'to' address: {err}")))?;
 
         let builder = Message::builder()
             // Cloning cached Mailbox for each outbound email envelope.
@@ -75,12 +75,12 @@ impl EmailSender for SmtpEmailSender {
             ),
             None => builder.body(message.text_body),
         }
-        .map_err(|err| UserError::EmailDelivery(format!("failed to build email: {err}")))?;
+        .map_err(|err| EmailError::Delivery(format!("failed to build email: {err}")))?;
 
         self.transport
             .send(email)
             .await
-            .map_err(|err| UserError::EmailDelivery(format!("smtp send failed: {err}")))?;
+            .map_err(|err| EmailError::Delivery(format!("smtp send failed: {err}")))?;
 
         Ok(())
     }

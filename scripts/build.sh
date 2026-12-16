@@ -12,11 +12,15 @@ cd "${ROOT_DIR}"
 
 cargo check --workspace --all-targets --all-features
 cargo check -p dreamwebkit --no-default-features
+cargo check -p dreamwebkit --no-default-features --features email
+cargo check -p dreamwebkit --no-default-features --features smtp
 cargo check -p dreamwebkit --no-default-features --features user
 cargo check -p dreamwebkit --features "user,smtp"
 cargo check -p dreamwebkit --no-default-features --features stripe
 cargo check -p dreamwebkit --features subscription
 cargo check -p dreamwebkit --features search
+cargo check -p dreamwebkit-email --no-default-features
+cargo check -p dreamwebkit-email --all-features
 cargo check -p dreamwebkit-user --no-default-features
 cargo check -p dreamwebkit-stripe --no-default-features
 cargo check -p dreamwebkit-search

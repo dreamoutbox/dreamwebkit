@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     ".",
     "crates/migrate",
+    "crates/email",
     "crates/user",
     "crates/stripe",
     "crates/search",
@@ -22,6 +23,7 @@ async-trait = "0.1"
 axum = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
 dreamwebkit-migrate = { version = "0.1.0", path = "crates/migrate" }
+dreamwebkit-email = { version = "0.1.0", path = "crates/email", default-features = false }
 dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features = false }
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
@@ -93,14 +95,16 @@ rustdoc-args = ["--cfg", "docsrs"]
 default = ["axum"]
 axum = ["dreamwebkit-user?/axum", "dreamwebkit-stripe?/axum"]
 postgres = ["dep:dreamwebkit-migrate", "dep:sqlx"]
-user = ["postgres", "dep:dreamwebkit-user"]
-smtp = ["user", "dreamwebkit-user/smtp"]
+email = ["dep:dreamwebkit-email"]
+user = ["postgres", "email", "dep:dreamwebkit-user"]
+smtp = ["email", "dreamwebkit-email/smtp"]
 stripe = ["dep:dreamwebkit-stripe"]
 subscription = ["stripe", "postgres", "dreamwebkit-stripe/subscription"]
 search = ["dep:dreamwebkit-search"]
 
 [dependencies]
 dreamwebkit-migrate = { workspace = true, optional = true }
+dreamwebkit-email = { workspace = true, optional = true }
 dreamwebkit-user = { workspace = true, optional = true }
 dreamwebkit-stripe = { workspace = true, optional = true }
 dreamwebkit-search = { workspace = true, optional = true }

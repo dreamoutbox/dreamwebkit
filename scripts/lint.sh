@@ -13,5 +13,6 @@ cd "${ROOT_DIR}"
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo clippy -p dreamwebkit --no-default-features --all-targets -- -D warnings
+cargo clippy -p dreamwebkit-email --no-default-features --all-targets -- -D warnings
 cargo clippy -p dreamwebkit-user --no-default-features --all-targets -- -D warnings
 cargo clippy -p dreamwebkit-stripe --no-default-features --all-targets -- -D warnings

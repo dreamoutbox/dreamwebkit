@@ -1,8 +1,7 @@
 use chrono::{Duration, Utc};
+use dreamwebkit_email::{EmailMessage, EmailSender};
 use tokio::task;
 
-use crate::EmailMessage;
-use crate::EmailSender;
 use crate::PasswordResetConfig;
 use crate::PasswordResetRepository;
 use crate::UserError;

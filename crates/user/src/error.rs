@@ -1,3 +1,4 @@
+use dreamwebkit_email::EmailError;
 use thiserror::Error;
 
 /// Errors produced by the user management, authentication, and reset flows.
@@ -41,8 +42,8 @@ pub enum UserError {
     ResetTokenAlreadyUsed,
 
     /// Outbound email delivery failed.
-    #[error("email delivery error: {0}")]
-    EmailDelivery(String),
+    #[error("email error: {0}")]
+    Email(#[from] EmailError),
 
     /// Underlying PostgreSQL failure.
     #[error("database error: {0}")]

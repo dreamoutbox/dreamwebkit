@@ -10,7 +10,8 @@ Every topic lives in its own crate under `crates/<topic>` and is also re-exporte
 | --- | --- | --- | --- |
 | `dreamwebkit` | `.` | root | Feature-gated facade + `migrate_all` / `pending_all` |
 | `dreamwebkit-migrate` | `crates/migrate` | `dreamwebkit::migrate` | Embedded PostgreSQL migration runner with per-module tracking tables |
-| `dreamwebkit-user` | `crates/user` | `dreamwebkit::user` | Users (`BIGINT` PK + `UUID`), Argon2id, `authenticate`/`login`, JWT, sessions, password reset, `EmailSender` |
+| `dreamwebkit-email` | `crates/email` | `dreamwebkit::email` | Pluggable `EmailSender`, `MockEmailSender`, and optional `SmtpEmailSender` (`lettre`) |
+| `dreamwebkit-user` | `crates/user` | `dreamwebkit::user` | Users (`BIGINT` PK + `UUID`), Argon2id, `authenticate`/`login`, JWT, sessions, password reset |
 | `dreamwebkit-stripe` | `crates/stripe` | `dreamwebkit::stripe` | Checkout sessions, refunds, HMAC webhook verification/dispatch, optional `subscription` submodule |
 | `dreamwebkit-search` | `crates/search` | `dreamwebkit::search` | Elasticsearch 9 client (dev + TLS/Basic/API-key) with `reqwest` fallback |
 
@@ -52,8 +53,9 @@ dreamwebkit-user = { git = "https://github.com/dreamoutbox/dreamwebkit", tag = "
 | --- | --- | --- | --- |
 | `axum` | yes | `dreamwebkit-user?/axum`, `dreamwebkit-stripe?/axum` | Axum extractors, middleware, and webhook handler |
 | `postgres` | no | `dreamwebkit-migrate`, `sqlx` | Top-level `migrate_all` / `pending_all` runner |
-| `user` | no | `postgres`, `dreamwebkit-user` | User service, JWT, sessions, password reset, mock email sender |
-| `smtp` | no | `user`, `dreamwebkit-user/smtp` | `SmtpEmailSender` via `lettre` (rustls) |
+| `email` | no | `dreamwebkit-email` | `EmailSender` trait, `EmailMessage`, `MockEmailSender` |
+| `smtp` | no | `email`, `dreamwebkit-email/smtp` | `SmtpEmailSender` via `lettre` (rustls) |
+| `user` | no | `postgres`, `email`, `dreamwebkit-user` | User service, JWT, sessions, password reset |
 | `stripe` | no | `dreamwebkit-stripe` | Checkout sessions, refunds, webhook verifier & dispatcher |
 | `subscription` | no | `stripe`, `postgres`, `dreamwebkit-stripe/subscription` | Stripe Billing subscriptions API, Postgres table & webhook sync |
 | `search` | no | `dreamwebkit-search` | Elasticsearch 9 client, indexing, search, aggregations, suggest, reindex |
@@ -113,10 +115,11 @@ See each folder's `README.md` for required environment variables and run command
 3. Verify packaging with `./scripts/package-check.sh`.
 4. Tag the release (`git tag v0.1.0`) and publish in dependency order:
    1. `cargo publish -p dreamwebkit-migrate`
-   2. `cargo publish -p dreamwebkit-user`
-   3. `cargo publish -p dreamwebkit-stripe`
-   4. `cargo publish -p dreamwebkit-search`
-   5. `cargo publish -p dreamwebkit`
+   2. `cargo publish -p dreamwebkit-email`
+   3. `cargo publish -p dreamwebkit-user`
+   4. `cargo publish -p dreamwebkit-stripe`
+   5. `cargo publish -p dreamwebkit-search`
+   6. `cargo publish -p dreamwebkit`
    (Or run `cargo publish --workspace` on Cargo 1.90+.)
 
 ## License

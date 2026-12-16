@@ -3,10 +3,11 @@
 use std::env;
 use std::time::Duration;
 
+use dreamwebkit_email::MockEmailSender;
 use dreamwebkit_user::{
-    InMemoryPasswordResetRepository, InMemoryUserRepository, LoginIdentifier, MockEmailSender,
-    PasswordResetConfig, PasswordResetRepository, PasswordResetService, PgPasswordResetRepository,
-    PgUserRepository, UserError, UserRepository, UserService, migrate,
+    InMemoryPasswordResetRepository, InMemoryUserRepository, LoginIdentifier, PasswordResetConfig,
+    PasswordResetRepository, PasswordResetService, PgPasswordResetRepository, PgUserRepository,
+    UserError, UserRepository, UserService, migrate,
 };
 use sqlx::Executor;
 use sqlx::postgres::PgPoolOptions;

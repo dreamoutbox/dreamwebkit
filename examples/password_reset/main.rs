@@ -1,10 +1,10 @@
 use std::env;
 
 use anyhow::{Context, Result};
+use dreamwebkit::email::{MockEmailSender, SmtpConfig, SmtpEmailSender, SmtpTlsMode};
 use dreamwebkit::user::{
-    LoginIdentifier, MockEmailSender, PasswordResetConfig, PasswordResetService,
-    PgPasswordResetRepository, PgUserRepository, SmtpConfig, SmtpEmailSender, SmtpTlsMode,
-    UserService, migrate,
+    LoginIdentifier, PasswordResetConfig, PasswordResetService, PgPasswordResetRepository,
+    PgUserRepository, UserService, migrate,
 };
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;

@@ -16,6 +16,7 @@ NEXTEST_ARGS=(nextest run --test-threads 1 --fail-fast --no-tests=pass)
 
 cargo "${NEXTEST_ARGS[@]}" --workspace --all-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit --no-default-features
+cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-email --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-user --no-default-features
 cargo "${NEXTEST_ARGS[@]}" -p dreamwebkit-stripe --no-default-features
 cargo test --doc --workspace --all-features

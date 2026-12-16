@@ -470,6 +470,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "dreamwebkit-email",
  "dreamwebkit-migrate",
  "dreamwebkit-search",
  "dreamwebkit-stripe",
@@ -482,6 +483,16 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uuid",
+]
+
+[[package]]
+name = "dreamwebkit-email"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "lettre",
+ "thiserror",
+ "tokio",
 ]
 
 [[package]]
@@ -546,11 +557,11 @@ dependencies = [
  "async-trait",
  "axum",
  "chrono",
+ "dreamwebkit-email",
  "dreamwebkit-migrate",
  "hex",
  "http",
  "jsonwebtoken",
- "lettre",
  "serde",
  "serde_json",
  "sha2",
