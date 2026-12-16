@@ -92,14 +92,14 @@ Follows the existing layout: one workspace crate per topic (`crates/<topic>`, pa
   - [x] Examples in `examples/mqtt/`: `server` (Axum POST publishes), `producer`, `consumer` — supporting both dev and secure modes via env, with README run commands for both
 - Done when: tests pass on both dev and secure brokers; server and producer messages reach the consumer in both modes.
 
-### Phase 7: Umbrella wiring, docs, CI [STATUS: TODO]
+### Phase 7: Umbrella wiring, docs, CI [STATUS: DONE]
 - Goal: all new crates consumable via umbrella features and verified in CI.
 - Tasks:
-  - [ ] Umbrella `Cargo.toml` features `cron`, `kafka`, `mqtt`, `storage`, `redis`; `src/lib.rs` re-exports; `[[example]]` entries
-  - [ ] README feature table + per-example READMEs + Docker/cert setup docs; CHANGELOG entry
-  - [ ] CI: compose services for new infra, build deps for `rdkafka`, feature matrix
-  - [ ] `scripts/package-check.sh` covers all new crates; publish order notes (leaf crates before umbrella)
-  - [ ] `.env.example` updated with all new variables
+  - [x] Umbrella `Cargo.toml` features `cron`, `kafka`, `mqtt`, `storage`, `redis`; `src/lib.rs` re-exports; `[[example]]` entries
+  - [x] README feature table + per-example READMEs + Docker/cert setup docs; CHANGELOG entry
+  - [x] CI: compose services for new infra, build deps for `rdkafka`, feature matrix
+  - [x] `scripts/package-check.sh` covers all new crates; publish order notes (leaf crates before umbrella)
+  - [x] `.env.example` updated with all new variables
 - Done when: `./scripts/lint.sh`, `./scripts/build.sh`, `./scripts/test.sh`, `cargo build --examples --all-features`, and `./scripts/package-check.sh` pass.
 
 ## Decisions & remaining risks
