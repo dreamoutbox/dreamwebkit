@@ -24,6 +24,8 @@ cargo check -p dreamwebkit --no-default-features --features redis
 cargo check -p dreamwebkit --no-default-features --features "redis,axum"
 cargo check -p dreamwebkit --no-default-features --features storage
 cargo check -p dreamwebkit --no-default-features --features "storage,axum"
+cargo check -p dreamwebkit --no-default-features --features kafka
+cargo check -p dreamwebkit --no-default-features --features "kafka,axum"
 cargo check -p dreamwebkit-email --no-default-features
 cargo check -p dreamwebkit-email --all-features
 cargo check -p dreamwebkit-user --no-default-features
@@ -33,4 +35,5 @@ cargo check -p dreamwebkit-cron
 cargo check -p dreamwebkit-redis --no-default-features
 cargo check -p dreamwebkit-redis --all-features
 cargo check -p dreamwebkit-storage
+cargo check -p dreamwebkit-kafka
 cargo check -p dreamwebkit-migrate

@@ -106,9 +106,55 @@ services:
       timeout: 5s
       retries: 12
 
+  kafka:
+    image: apache/kafka:3.9.0
+    entrypoint: ["/scripts/entrypoint.sh"]
+    environment:
+      KAFKA_PORT: ${KAFKA_PORT:-9092}
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "${KAFKA_PORT:-9092}:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+      - ./docker/kafka/server-dev.properties:/etc/kafka/server-dev.properties:ro
+      - ./docker/kafka/kafka-dev-entrypoint.sh:/scripts/entrypoint.sh:ro
+      - ./docker/kafka/healthcheck.sh:/scripts/healthcheck.sh:ro
+    healthcheck:
+      test: ["CMD", "/scripts/healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 15s
+
+  kafka-secure:
+    image: apache/kafka:3.9.0
+    entrypoint: ["/scripts/entrypoint.sh"]
+    environment:
+      KAFKA_SECURE_PORT: ${KAFKA_SECURE_PORT:-9093}
+      KAFKA_USERNAME: ${KAFKA_USERNAME:-dream_kafka}
+      KAFKA_PASSWORD: ${KAFKA_PASSWORD:-dream_kafka_pass}
+      KAFKA_TLS_PASSWORD: ${KAFKA_TLS_PASSWORD:-dream_kafka_tls_pass}
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "${KAFKA_SECURE_PORT:-9093}:9093"
+    volumes:
+      - kafka_secure_data:/var/lib/kafka/data
+      - ./.certs/kafka:/etc/kafka/certs:ro
+      - ./docker/kafka/server-secure.properties:/etc/kafka/server-secure.properties:ro
+      - ./docker/kafka/kafka-secure-entrypoint.sh:/scripts/entrypoint.sh:ro
+      - ./docker/kafka/healthcheck-secure.sh:/scripts/healthcheck.sh:ro
+    healthcheck:
+      test: ["CMD", "/scripts/healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 15s
+
 volumes:
   pgdata:
   elasticsearch_data:
   elasticsearch_secure_data:
   redis_data:
   rustfs_data:
+  kafka_data:
+  kafka_secure_data:
