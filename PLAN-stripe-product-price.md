@@ -40,10 +40,10 @@ Repo state: `dreamwebkit-stripe` (`crates/stripe`) supports one-time Checkout Se
   - [x] Add `wiremock` integration tests in `crates/stripe/tests/product_test.rs` covering create (form fields + `Idempotency-Key`), get, list (query params + `has_more`), update, archive, local validation errors, and Stripe API error mapping
 - Done when: `cargo nextest run --test-threads 1 --fail-fast -p dreamwebkit-stripe --test product_test` and `./scripts/lint.sh` pass.
 
-### Phase 3: Stripe Price CRUD (create, get, list, update, archive) [STATUS: TODO]
+### Phase 3: Stripe Price CRUD (create, get, list, update, archive) [STATUS: DONE]
 - Goal: Support creating (one-time and recurring), retrieving, listing, updating, and archiving Stripe Prices via `StripeService`.
 - Tasks:
-  - [ ] Create `crates/stripe/src/price/` with one type per file:
+  - [x] Create `crates/stripe/src/price/` with one type per file:
     - `mod.rs` (module decls and explicit re-exports only)
     - `billing_interval.rs` (`BillingInterval`: `Day`, `Week`, `Month`, `Year` with `as_str()`)
     - `price_recurring.rs` (`PriceRecurring`: `interval: BillingInterval`, `interval_count: Option<u32>` with `PriceRecurring::new(interval)`)
@@ -51,14 +51,14 @@ Repo state: `dreamwebkit-stripe` (`crates/stripe`) supports one-time Checkout Se
     - `update_price_request.rs` (`UpdatePriceRequest`: `active`, `nickname`, `lookup_key`, `metadata`, `idempotency_key`; derives `Default`)
     - `list_prices_request.rs` (`ListPricesRequest`: `product_id`, `active`, `lookup_key`, `limit`, `starting_after`; derives `Default`)
     - `stripe_price.rs` (`StripePrice`: `id`, `product`, `currency`, `unit_amount`, `active`, `nickname`, `lookup_key`, `recurring`, `metadata`)
-  - [ ] Re-export Price types in `crates/stripe/src/lib.rs`
-  - [ ] Add methods to `StripeService` in `crates/stripe/src/client/stripe_service.rs`:
+  - [x] Re-export Price types in `crates/stripe/src/lib.rs`
+  - [x] Add methods to `StripeService` in `crates/stripe/src/client/stripe_service.rs`:
     - `create_price(&self, request: &CreatePriceRequest) -> Result<StripePrice, StripeError>` (`POST /v1/prices`, encoding `recurring[interval]` / `recurring[interval_count]` only when `recurring` is `Some`)
     - `get_price(&self, price_id: &str) -> Result<StripePrice, StripeError>` (`GET /v1/prices/{id}`)
     - `list_prices(&self, request: &ListPricesRequest) -> Result<StripeList<StripePrice>, StripeError>` (`GET /v1/prices`, encoding `lookup_key` as `lookup_keys[0]`)
     - `update_price(&self, price_id: &str, request: &UpdatePriceRequest) -> Result<StripePrice, StripeError>` (`POST /v1/prices/{id}`)
     - `archive_price(&self, price_id: &str) -> Result<StripePrice, StripeError>` (`POST /v1/prices/{id}` with `active=false`)
-  - [ ] Add `wiremock` integration tests in `crates/stripe/tests/price_test.rs` covering recurring price creation, one-time / `$0` price creation, get, list (product/active/lookup_key/limit filters), update, archive, local validation errors (`unit_amount_cents < 0`, `interval_count == Some(0)`, `limit` out of `1..=100`, empty IDs), and Stripe API error mapping
+  - [x] Add `wiremock` integration tests in `crates/stripe/tests/price_test.rs` covering recurring price creation, one-time / `$0` price creation, get, list (product/active/lookup_key/limit filters), update, archive, local validation errors (`unit_amount_cents < 0`, `interval_count == Some(0)`, `limit` out of `1..=100`, empty IDs), and Stripe API error mapping
 - Done when: `cargo nextest run --test-threads 1 --fail-fast -p dreamwebkit-stripe --test price_test` and `./scripts/lint.sh` pass.
 
 ### Phase 4: Update `examples/stripe_subscription` and docs [STATUS: TODO]

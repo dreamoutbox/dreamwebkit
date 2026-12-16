@@ -9,15 +9,19 @@ use serde::de::DeserializeOwned;
 
 use crate::CheckoutSessionRequest;
 use crate::CheckoutSessionResponse;
+use crate::CreatePriceRequest;
 use crate::CreateProductRequest;
 use crate::DEFAULT_CURRENCY;
 use crate::EventType;
+use crate::ListPricesRequest;
 use crate::ListProductsRequest;
 use crate::RefundRequest;
 use crate::RefundResponse;
 use crate::StripeError;
 use crate::StripeList;
+use crate::StripePrice;
 use crate::StripeProduct;
+use crate::UpdatePriceRequest;
 use crate::UpdateProductRequest;
 use crate::WebhookDispatcher;
 use crate::WebhookEvent;
@@ -110,11 +114,7 @@ impl StripeService {
     ) -> Result<CheckoutSessionResponse, StripeError> {
         validate_checkout_request(request)?;
 
-        let currency = if request.currency.trim().is_empty() {
-            DEFAULT_CURRENCY.to_owned()
-        } else {
-            request.currency.trim().to_ascii_lowercase()
-        };
+        let currency = normalize_currency(&request.currency);
         let quantity = if request.quantity == 0 {
             1
         } else {
@@ -317,6 +317,152 @@ impl StripeService {
         .await
     }
 
+    /// Creates a one-time or recurring Stripe Price (`POST /v1/prices`).
+    pub async fn create_price(
+        &self,
+        request: &CreatePriceRequest,
+    ) -> Result<StripePrice, StripeError> {
+        validate_non_empty("product_id", &request.product_id)?;
+        if request.unit_amount_cents < 0 {
+            return Err(StripeError::InvalidRequest(
+                "unit_amount_cents must be greater than or equal to zero".to_owned(),
+            ));
+        }
+        if let Some(recurring) = request.recurring
+            && recurring.interval_count == Some(0)
+        {
+            return Err(StripeError::InvalidRequest(
+                "recurring.interval_count must be greater than zero".to_owned(),
+            ));
+        }
+
+        let currency = normalize_currency(&request.currency);
+        let mut form: Vec<(String, String)> = vec![
+            ("product".to_owned(), request.product_id.clone()),
+            ("currency".to_owned(), currency),
+            (
+                "unit_amount".to_owned(),
+                request.unit_amount_cents.to_string(),
+            ),
+        ];
+
+        if let Some(recurring) = request.recurring {
+            form.push((
+                "recurring[interval]".to_owned(),
+                recurring.interval.as_str().to_owned(),
+            ));
+            if let Some(count) = recurring.interval_count {
+                form.push(("recurring[interval_count]".to_owned(), count.to_string()));
+            }
+        }
+        if let Some(nickname) = &request.nickname
+            && !nickname.is_empty()
+        {
+            form.push(("nickname".to_owned(), nickname.clone()));
+        }
+        if let Some(lookup_key) = &request.lookup_key
+            && !lookup_key.is_empty()
+        {
+            form.push(("lookup_key".to_owned(), lookup_key.clone()));
+        }
+        if let Some(active) = request.active {
+            form.push(("active".to_owned(), active.to_string()));
+        }
+        push_metadata(&mut form, &request.metadata);
+
+        let response: StripePrice = self
+            .post_form("/v1/prices", &form, request.idempotency_key.as_deref())
+            .await?;
+
+        tracing::info!(
+            price_id = %response.id,
+            product_id = %request.product_id,
+            "created stripe price"
+        );
+        Ok(response)
+    }
+
+    /// Fetches a Stripe Price by ID (`GET /v1/prices/{id}`).
+    pub async fn get_price(&self, price_id: &str) -> Result<StripePrice, StripeError> {
+        validate_non_empty("price_id", price_id)?;
+        let path = format!("/v1/prices/{price_id}");
+        self.get(&path).await
+    }
+
+    /// Lists Stripe Prices (`GET /v1/prices`).
+    pub async fn list_prices(
+        &self,
+        request: &ListPricesRequest,
+    ) -> Result<StripeList<StripePrice>, StripeError> {
+        validate_list_limit(request.limit)?;
+
+        let mut query: Vec<(String, String)> = Vec::new();
+        if let Some(product_id) = &request.product_id
+            && !product_id.trim().is_empty()
+        {
+            query.push(("product".to_owned(), product_id.clone()));
+        }
+        if let Some(active) = request.active {
+            query.push(("active".to_owned(), active.to_string()));
+        }
+        if let Some(lookup_key) = &request.lookup_key
+            && !lookup_key.trim().is_empty()
+        {
+            query.push(("lookup_keys[0]".to_owned(), lookup_key.clone()));
+        }
+        if let Some(limit) = request.limit {
+            query.push(("limit".to_owned(), limit.to_string()));
+        }
+        if let Some(starting_after) = &request.starting_after
+            && !starting_after.trim().is_empty()
+        {
+            query.push(("starting_after".to_owned(), starting_after.clone()));
+        }
+
+        self.get_with_query("/v1/prices", &query).await
+    }
+
+    /// Updates mutable fields on a Stripe Price (`POST /v1/prices/{id}`).
+    pub async fn update_price(
+        &self,
+        price_id: &str,
+        request: &UpdatePriceRequest,
+    ) -> Result<StripePrice, StripeError> {
+        validate_non_empty("price_id", price_id)?;
+
+        let mut form: Vec<(String, String)> = Vec::new();
+        if let Some(active) = request.active {
+            form.push(("active".to_owned(), active.to_string()));
+        }
+        if let Some(nickname) = &request.nickname {
+            form.push(("nickname".to_owned(), nickname.clone()));
+        }
+        if let Some(lookup_key) = &request.lookup_key {
+            form.push(("lookup_key".to_owned(), lookup_key.clone()));
+        }
+        push_metadata(&mut form, &request.metadata);
+
+        let path = format!("/v1/prices/{price_id}");
+        let response: StripePrice = self
+            .post_form(&path, &form, request.idempotency_key.as_deref())
+            .await?;
+
+        tracing::info!(price_id = %response.id, "updated stripe price");
+        Ok(response)
+    }
+
+    /// Archives a Stripe Price by setting `active=false` (`POST /v1/prices/{id}`).
+    pub async fn archive_price(&self, price_id: &str) -> Result<StripePrice, StripeError> {
+        self.update_price(
+            price_id,
+            &UpdatePriceRequest {
+                active: Some(false),
+                ..UpdatePriceRequest::default()
+            },
+        )
+        .await
+    }
+
     pub(crate) async fn post_form<T: DeserializeOwned>(
         &self,
         path: &str,
@@ -418,6 +564,14 @@ fn validate_list_limit(limit: Option<u8>) -> Result<(), StripeError> {
         )));
     }
     Ok(())
+}
+
+fn normalize_currency(currency: &str) -> String {
+    if currency.trim().is_empty() {
+        DEFAULT_CURRENCY.to_owned()
+    } else {
+        currency.trim().to_ascii_lowercase()
+    }
 }
 
 fn push_metadata(form: &mut Vec<(String, String)>, metadata: &BTreeMap<String, String>) {

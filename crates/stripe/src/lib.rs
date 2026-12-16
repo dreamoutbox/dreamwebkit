@@ -5,6 +5,7 @@ pub mod axum;
 mod checkout;
 mod client;
 mod error;
+mod price;
 mod product;
 mod refund;
 mod webhook;
@@ -15,6 +16,10 @@ pub mod subscription;
 pub use checkout::{CheckoutSessionRequest, CheckoutSessionResponse, DEFAULT_CURRENCY};
 pub use client::{StripeList, StripeService};
 pub use error::StripeError;
+pub use price::{
+    BillingInterval, CreatePriceRequest, ListPricesRequest, PriceRecurring, StripePrice,
+    UpdatePriceRequest,
+};
 pub use product::{CreateProductRequest, ListProductsRequest, StripeProduct, UpdateProductRequest};
 pub use refund::{RefundReason, RefundRequest, RefundResponse};
 pub use webhook::{
