@@ -22,15 +22,35 @@ fn dev_service() -> SearchService {
     SearchService::new(&SearchConfig::new(url)).expect("build dev search service")
 }
 
+fn resolve_ca_path() -> PathBuf {
+    let workspace_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+    if let Ok(path) = env::var("ELASTICSEARCH_CA_CERT") {
+        let candidate = PathBuf::from(path);
+        if candidate.is_file() {
+            return candidate;
+        }
+        if candidate.is_relative() {
+            let from_workspace = workspace_root.join(&candidate);
+            if from_workspace.is_file() {
+                return from_workspace;
+            }
+        }
+    }
+
+    let direct = PathBuf::from(".certs/elasticsearch/ca/ca.crt");
+    if direct.is_file() {
+        return direct;
+    }
+
+    workspace_root.join(".certs/elasticsearch/ca/ca.crt")
+}
+
 fn secure_service() -> SearchService {
     let url = env::var("ELASTICSEARCH_SECURE_URL")
         .unwrap_or_else(|_| "https://localhost:9201".to_owned());
     let password = env::var("ELASTIC_PASSWORD").unwrap_or_else(|_| "dream_elastic_pass".to_owned());
-    let ca_path = env::var("ELASTICSEARCH_CA_CERT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.certs/elasticsearch/ca/ca.crt")
-        });
+    let ca_path = resolve_ca_path();
 
     let config = SearchConfig::new(url)
         .with_basic_auth("elastic", password)

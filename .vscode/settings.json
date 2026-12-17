@@ -1,0 +1,19 @@
+{
+    "rust-analyzer.cargo.features": [
+        "default",
+        "axum",
+        "postgres",
+        "email",
+        "user",
+        "smtp",
+        "stripe",
+        "subscription",
+        "search",
+        "cron",
+        "redis",
+        "storage",
+        "kafka",
+        "mqtt"
+    ],
+    "rust-analyzer.check.allTargets": true
+}

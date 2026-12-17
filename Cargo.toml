@@ -38,7 +38,9 @@ dreamwebkit-user = { version = "0.1.0", path = "crates/user", default-features =
 dreamwebkit-stripe = { version = "0.1.0", path = "crates/stripe", default-features = false }
 dreamwebkit-search = { version = "0.1.0", path = "crates/search", default-features = false }
 dreamwebkit-storage = { version = "0.1.0", path = "crates/storage" }
-elasticsearch = { version = "9.1.0-alpha.1", default-features = false, features = ["rustls-tls"] }
+elasticsearch = { version = "9.1.0-alpha.1", default-features = false, features = [
+    "rustls-tls",
+] }
 fastrand = "2"
 hex = "0.4"
 hmac = "0.12"
@@ -64,7 +66,9 @@ reqwest = { version = "0.12", default-features = false, features = [
     "json",
     "rustls-tls",
 ] }
-rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
+rumqttc = { version = "0.25", default-features = false, features = [
+    "use-rustls-no-provider",
+] }
 rustls = { version = "0.23", default-features = false, features = [
     "logging",
     "std",
@@ -122,7 +126,11 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
 default = ["axum"]
-axum = ["dreamwebkit-user?/axum", "dreamwebkit-stripe?/axum", "dreamwebkit-redis?/axum"]
+axum = [
+    "dreamwebkit-user?/axum",
+    "dreamwebkit-stripe?/axum",
+    "dreamwebkit-redis?/axum",
+]
 postgres = ["dep:dreamwebkit-migrate", "dep:sqlx"]
 email = ["dep:dreamwebkit-email"]
 user = ["postgres", "email", "dep:dreamwebkit-user"]
