@@ -7,7 +7,7 @@ Reusable Kafka producer, consumer, and topic administration client built on `rdk
 - `KafkaConfig`, `KafkaSecurity`, `SaslMechanism`: supports unauthenticated `PLAINTEXT` brokers and `SASL_SSL` (`SCRAM-SHA-512`) brokers with custom CA verification (`Password` redacted in `Debug`).
 - `KafkaAdmin`: idempotent `create_topic` (ignores `TopicAlreadyExists`).
 - `KafkaProducer`: async `send` for raw payloads and `send_json` for `serde::Serialize` payloads.
-- `KafkaConsumer`: manual offset commits (`CommitMode::Sync`) executed only after the message handler returns `Ok(())`, with clean cancellation via a `shutdown` future.
+- `KafkaConsumer` / `KafkaConsumerHandle`: background consumption with manual offset commits (`CommitMode::Sync`) executed only after the message handler returns `Ok(())`, and graceful shutdown via `handle.shutdown().await`.
 - `KafkaMessage`: owned record (`topic`, `partition`, `offset`, `key`, `payload`, `timestamp_ms`) with `payload_str()` and `json::<T>()` helpers.
 
 ## Quick Example

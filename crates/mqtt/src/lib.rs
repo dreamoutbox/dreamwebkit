@@ -8,6 +8,9 @@ mod mqtt_publisher;
 mod mqtt_qos;
 mod mqtt_security;
 mod mqtt_subscriber;
+mod mqtt_subscriber_handle;
+#[cfg(test)]
+mod mqtt_subscriber_handle_test;
 
 pub use error::MqttError;
 pub use mqtt_config::MqttConfig;
@@ -17,3 +20,4 @@ pub use mqtt_publisher::MqttPublisher;
 pub use mqtt_qos::MqttQos;
 pub use mqtt_security::MqttSecurity;
 pub use mqtt_subscriber::MqttSubscriber;
+pub use mqtt_subscriber_handle::MqttSubscriberHandle;

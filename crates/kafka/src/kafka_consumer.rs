@@ -2,9 +2,11 @@ use std::fmt::Display;
 use std::future::Future;
 
 use rdkafka::consumer::{CommitMode, Consumer, StreamConsumer};
+use tokio::sync::oneshot;
 
 use crate::error::KafkaError;
 use crate::kafka_config::KafkaConfig;
+use crate::kafka_consumer_handle::{KafkaConsumerHandle, wait_for_shutdown};
 use crate::kafka_message::KafkaMessage;
 
 /// Asynchronous Kafka consumer with explicit manual offset commits after handler success.
@@ -51,47 +53,69 @@ impl KafkaConsumer {
             .map_err(|err| KafkaError::Consumer(err.to_string()))
     }
 
-    /// Consumes records until `shutdown` resolves, invoking `handler` for each
-    /// message and synchronously committing the offset only when `handler` returns `Ok(())`.
-    pub async fn run<F, Fut, E>(
-        &self,
-        shutdown: impl Future<Output = ()> + Send,
-        mut handler: F,
-    ) -> Result<(), KafkaError>
+    /// Spawns a background task that consumes records until shutdown is requested,
+    /// invoking `handler` for each message and synchronously committing the offset
+    /// only when `handler` returns `Ok(())`.
+    ///
+    /// Returns a [`KafkaConsumerHandle`] that can be used for graceful shutdown and
+    /// error propagation. Dropping the handle detaches the task without stopping it.
+    pub fn run<F, Fut, E>(self, handler: F) -> KafkaConsumerHandle
     where
-        F: FnMut(KafkaMessage) -> Fut + Send,
-        Fut: Future<Output = Result<(), E>> + Send,
-        E: Display + Send,
+        F: FnMut(KafkaMessage) -> Fut + Send + 'static,
+        Fut: Future<Output = Result<(), E>> + Send + 'static,
+        E: Display + Send + 'static,
     {
-        tokio::pin!(shutdown);
+        let (shutdown_tx, shutdown_rx) = oneshot::channel();
+        let task = tokio::spawn(async move {
+            let result = run_loop(self.inner, shutdown_rx, handler).await;
+            if let Err(err) = &result {
+                tracing::error!(error = %err, "kafka consumer exited with error");
+            }
+            result
+        });
 
-        loop {
-            tokio::select! {
-                () = &mut shutdown => {
-                    tracing::info!("kafka consumer shutdown requested");
-                    break;
-                }
-                recv_result = self.inner.recv() => {
-                    let borrowed = recv_result
-                        .map_err(|err| KafkaError::Consumer(err.to_string()))?;
-                    let message = KafkaMessage::from_borrowed(&borrowed);
-                    let topic = message.topic.clone();
-                    let partition = message.partition;
-                    let offset = message.offset;
+        KafkaConsumerHandle::new(shutdown_tx, task)
+    }
+}
 
-                    handler(message)
-                        .await
-                        .map_err(|err| KafkaError::Handler(err.to_string()))?;
+async fn run_loop<F, Fut, E>(
+    inner: StreamConsumer,
+    shutdown_rx: oneshot::Receiver<()>,
+    mut handler: F,
+) -> Result<(), KafkaError>
+where
+    F: FnMut(KafkaMessage) -> Fut + Send + 'static,
+    Fut: Future<Output = Result<(), E>> + Send + 'static,
+    E: Display + Send + 'static,
+{
+    let mut shutdown_rx = Some(shutdown_rx);
 
-                    self.inner
-                        .commit_message(&borrowed, CommitMode::Sync)
-                        .map_err(|err| KafkaError::Consumer(err.to_string()))?;
+    loop {
+        tokio::select! {
+            () = wait_for_shutdown(&mut shutdown_rx) => {
+                tracing::info!("kafka consumer shutdown requested");
+                break;
+            }
+            recv_result = inner.recv() => {
+                let borrowed = recv_result
+                    .map_err(|err| KafkaError::Consumer(err.to_string()))?;
+                let message = KafkaMessage::from_borrowed(&borrowed);
+                let topic = message.topic.clone();
+                let partition = message.partition;
+                let offset = message.offset;
 
-                    tracing::debug!(topic, partition, offset, "committed Kafka offset");
-                }
+                handler(message)
+                    .await
+                    .map_err(|err| KafkaError::Handler(err.to_string()))?;
+
+                inner
+                    .commit_message(&borrowed, CommitMode::Sync)
+                    .map_err(|err| KafkaError::Consumer(err.to_string()))?;
+
+                tracing::debug!(topic, partition, offset, "committed Kafka offset");
             }
         }
-
-        Ok(())
     }
+
+    Ok(())
 }

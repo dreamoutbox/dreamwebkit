@@ -50,26 +50,24 @@ async fn main() -> Result<()> {
         "listening for MQTT messages (Ctrl-C to stop)"
     );
 
-    subscriber
-        .run(
-            &[topic.as_str()],
-            MqttQos::AtLeastOnce,
-            async {
-                let _ = signal::ctrl_c().await;
-            },
-            |message| async move {
-                let payload = String::from_utf8_lossy(&message.payload).into_owned();
-                tracing::info!(
-                    topic = message.topic,
-                    qos = ?message.qos,
-                    retain = message.retain,
-                    payload,
-                    "received MQTT message"
-                );
-                Ok::<(), MqttError>(())
-            },
-        )
-        .await?;
+    let handle = subscriber.run(
+        &[topic.as_str()],
+        MqttQos::AtLeastOnce,
+        |message| async move {
+            let payload = String::from_utf8_lossy(&message.payload).into_owned();
+            tracing::info!(
+                topic = message.topic,
+                qos = ?message.qos,
+                retain = message.retain,
+                payload,
+                "received MQTT message"
+            );
+            Ok::<(), MqttError>(())
+        },
+    )?;
+
+    let _ = signal::ctrl_c().await;
+    handle.shutdown().await?;
 
     Ok(())
 }

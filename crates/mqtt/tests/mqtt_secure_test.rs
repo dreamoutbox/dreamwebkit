@@ -71,38 +71,32 @@ async fn secure_tls_publish_and_subscribe() {
 
     let subscriber = MqttSubscriber::new(&sub_config).expect("secure subscriber constructs");
     let (ready_tx, ready_rx) = oneshot::channel();
-    let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
-    let shutdown_tx = Arc::new(Mutex::new(Some(shutdown_tx)));
+    let (done_tx, done_rx) = oneshot::channel::<()>();
+    let done_tx = Arc::new(Mutex::new(Some(done_tx)));
     let received: Arc<Mutex<Vec<MqttMessage>>> = Arc::new(Mutex::new(Vec::new()));
 
     let received_ref = Arc::clone(&received);
-    let shutdown_ref = Arc::clone(&shutdown_tx);
-    let sub_topic = topic.clone();
+    let done_ref = Arc::clone(&done_tx);
 
-    let sub_handle = tokio::spawn(async move {
-        subscriber
-            .run_with_ready(
-                &[sub_topic.as_str()],
-                MqttQos::AtLeastOnce,
-                ready_tx,
+    let sub_handle = subscriber
+        .run_with_ready(
+            &[topic.as_str()],
+            MqttQos::AtLeastOnce,
+            ready_tx,
+            move |msg| {
+                let received = Arc::clone(&received_ref);
+                let done_tx = Arc::clone(&done_ref);
                 async move {
-                    let _ = shutdown_rx.await;
-                },
-                move |msg| {
-                    let received = Arc::clone(&received_ref);
-                    let shutdown_tx = Arc::clone(&shutdown_ref);
-                    async move {
-                        let mut guard = received.lock().await;
-                        guard.push(msg);
-                        if let Some(tx) = shutdown_tx.lock().await.take() {
-                            let _ = tx.send(());
-                        }
-                        Ok::<(), MqttError>(())
+                    let mut guard = received.lock().await;
+                    guard.push(msg);
+                    if let Some(tx) = done_tx.lock().await.take() {
+                        let _ = tx.send(());
                     }
-                },
-            )
-            .await
-    });
+                    Ok::<(), MqttError>(())
+                }
+            },
+        )
+        .expect("secure subscriber starts");
 
     timeout(Duration::from_secs(10), ready_rx)
         .await
@@ -122,10 +116,14 @@ async fn secure_tls_publish_and_subscribe() {
         .await
         .expect("secure json publish succeeds");
 
-    let sub_result = timeout(Duration::from_secs(10), sub_handle)
+    timeout(Duration::from_secs(10), done_rx)
         .await
-        .expect("secure subscriber completes within timeout")
-        .expect("secure subscriber task joins cleanly");
+        .expect("secure subscriber receives message within timeout")
+        .expect("done signal completes");
+
+    let sub_result = timeout(Duration::from_secs(10), sub_handle.shutdown())
+        .await
+        .expect("secure subscriber shuts down within timeout");
     sub_result.expect("secure subscriber run succeeds");
 
     publisher
@@ -155,17 +153,16 @@ async fn secure_wrong_password_is_rejected() {
     );
 
     let subscriber = MqttSubscriber::new(&bad_config).expect("subscriber constructs");
-    let sub_result = timeout(
-        Duration::from_secs(10),
-        subscriber.run(
+    let handle = subscriber
+        .run(
             &["dreamwebkit/auth-failure"],
             MqttQos::AtLeastOnce,
-            std::future::pending::<()>(),
             |_msg| async { Ok::<(), MqttError>(()) },
-        ),
-    )
-    .await
-    .expect("wrong password rejection completes promptly");
+        )
+        .expect("subscriber starts");
+    let sub_result = timeout(Duration::from_secs(10), handle.wait())
+        .await
+        .expect("wrong password rejection completes promptly");
 
     assert!(
         matches!(sub_result, Err(MqttError::Connection(_))),

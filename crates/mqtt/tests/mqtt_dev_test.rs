@@ -42,40 +42,34 @@ async fn dev_publish_and_subscribe_raw_and_json() {
 
     let subscriber = MqttSubscriber::new(&sub_config).expect("subscriber constructs");
     let (ready_tx, ready_rx) = oneshot::channel();
-    let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
-    let shutdown_tx = Arc::new(Mutex::new(Some(shutdown_tx)));
+    let (done_tx, done_rx) = oneshot::channel::<()>();
+    let done_tx = Arc::new(Mutex::new(Some(done_tx)));
     let received: Arc<Mutex<Vec<MqttMessage>>> = Arc::new(Mutex::new(Vec::new()));
 
     let received_ref = Arc::clone(&received);
-    let shutdown_ref = Arc::clone(&shutdown_tx);
-    let sub_topic = topic.clone();
+    let done_ref = Arc::clone(&done_tx);
 
-    let sub_handle = tokio::spawn(async move {
-        subscriber
-            .run_with_ready(
-                &[sub_topic.as_str()],
-                MqttQos::AtLeastOnce,
-                ready_tx,
+    let sub_handle = subscriber
+        .run_with_ready(
+            &[topic.as_str()],
+            MqttQos::AtLeastOnce,
+            ready_tx,
+            move |msg| {
+                let received = Arc::clone(&received_ref);
+                let done_tx = Arc::clone(&done_ref);
                 async move {
-                    let _ = shutdown_rx.await;
-                },
-                move |msg| {
-                    let received = Arc::clone(&received_ref);
-                    let shutdown_tx = Arc::clone(&shutdown_ref);
-                    async move {
-                        let mut guard = received.lock().await;
-                        guard.push(msg);
-                        if guard.len() >= 2
-                            && let Some(tx) = shutdown_tx.lock().await.take()
-                        {
-                            let _ = tx.send(());
-                        }
-                        Ok::<(), MqttError>(())
+                    let mut guard = received.lock().await;
+                    guard.push(msg);
+                    if guard.len() >= 2
+                        && let Some(tx) = done_tx.lock().await.take()
+                    {
+                        let _ = tx.send(());
                     }
-                },
-            )
-            .await
-    });
+                    Ok::<(), MqttError>(())
+                }
+            },
+        )
+        .expect("subscriber starts");
 
     timeout(Duration::from_secs(10), ready_rx)
         .await
@@ -100,10 +94,14 @@ async fn dev_publish_and_subscribe_raw_and_json() {
         .await
         .expect("json publish succeeds");
 
-    let sub_result = timeout(Duration::from_secs(10), sub_handle)
+    timeout(Duration::from_secs(10), done_rx)
         .await
-        .expect("subscriber task completes within timeout")
-        .expect("subscriber task joins cleanly");
+        .expect("subscriber receives 2 messages within timeout")
+        .expect("done signal completes");
+
+    let sub_result = timeout(Duration::from_secs(10), sub_handle.shutdown())
+        .await
+        .expect("subscriber shuts down within timeout");
     sub_result.expect("subscriber run succeeds");
 
     publisher.disconnect().await.expect("disconnect succeeds");

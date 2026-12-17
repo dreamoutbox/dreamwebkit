@@ -66,33 +66,31 @@ async fn dev_produce_consume_and_manual_commit() {
 
     let received = Arc::new(Mutex::new(Vec::new()));
     let received_ref = Arc::clone(&received);
-    let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
-    let shutdown_tx = Arc::new(Mutex::new(Some(shutdown_tx)));
+    let (done_tx, done_rx) = oneshot::channel::<()>();
+    let done_tx = Arc::new(Mutex::new(Some(done_tx)));
 
-    let run_result = timeout(
-        Duration::from_secs(20),
-        consumer.run(
-            async move {
-                let _ = shutdown_rx.await;
-            },
-            move |msg| {
-                let received = Arc::clone(&received_ref);
-                let shutdown_tx = Arc::clone(&shutdown_tx);
-                async move {
-                    let mut guard = received.lock().await;
-                    guard.push(msg);
-                    if guard.len() >= 2
-                        && let Some(tx) = shutdown_tx.lock().await.take()
-                    {
-                        let _ = tx.send(());
-                    }
-                    Ok::<(), KafkaError>(())
-                }
-            },
-        ),
-    )
-    .await
-    .expect("first consumer completes within timeout");
+    let handle = consumer.run(move |msg| {
+        let received = Arc::clone(&received_ref);
+        let done_tx = Arc::clone(&done_tx);
+        async move {
+            let mut guard = received.lock().await;
+            guard.push(msg);
+            if guard.len() >= 2
+                && let Some(tx) = done_tx.lock().await.take()
+            {
+                let _ = tx.send(());
+            }
+            Ok::<(), KafkaError>(())
+        }
+    });
+
+    timeout(Duration::from_secs(20), done_rx)
+        .await
+        .expect("first consumer receives 2 messages within timeout")
+        .expect("done signal completes");
+    let run_result = timeout(Duration::from_secs(20), handle.shutdown())
+        .await
+        .expect("first consumer shuts down within timeout");
     run_result.expect("consumer run succeeds");
 
     let messages = received.lock().await;
@@ -105,7 +103,6 @@ async fn dev_produce_consume_and_manual_commit() {
     assert_eq!(messages[1].key.as_deref(), Some(b"json-key".as_slice()));
     assert_eq!(messages[1].json::<TestEvent>().expect("valid JSON"), event);
     drop(messages);
-    drop(consumer);
 
     // Produce a third message and verify a new consumer in the same group
     // starts from the committed offset (offset 2) instead of re-reading 0 and 1.
@@ -122,31 +119,29 @@ async fn dev_produce_consume_and_manual_commit() {
 
     let second_batch = Arc::new(Mutex::new(Vec::new()));
     let second_batch_ref = Arc::clone(&second_batch);
-    let (shutdown2_tx, shutdown2_rx) = oneshot::channel::<()>();
-    let shutdown2_tx = Arc::new(Mutex::new(Some(shutdown2_tx)));
+    let (done2_tx, done2_rx) = oneshot::channel::<()>();
+    let done2_tx = Arc::new(Mutex::new(Some(done2_tx)));
 
-    let run2_result = timeout(
-        Duration::from_secs(20),
-        consumer_two.run(
-            async move {
-                let _ = shutdown2_rx.await;
-            },
-            move |msg| {
-                let second_batch = Arc::clone(&second_batch_ref);
-                let shutdown2_tx = Arc::clone(&shutdown2_tx);
-                async move {
-                    let mut guard = second_batch.lock().await;
-                    guard.push(msg);
-                    if let Some(tx) = shutdown2_tx.lock().await.take() {
-                        let _ = tx.send(());
-                    }
-                    Ok::<(), KafkaError>(())
-                }
-            },
-        ),
-    )
-    .await
-    .expect("second consumer completes within timeout");
+    let handle_two = consumer_two.run(move |msg| {
+        let second_batch = Arc::clone(&second_batch_ref);
+        let done2_tx = Arc::clone(&done2_tx);
+        async move {
+            let mut guard = second_batch.lock().await;
+            guard.push(msg);
+            if let Some(tx) = done2_tx.lock().await.take() {
+                let _ = tx.send(());
+            }
+            Ok::<(), KafkaError>(())
+        }
+    });
+
+    timeout(Duration::from_secs(20), done2_rx)
+        .await
+        .expect("second consumer receives message within timeout")
+        .expect("second done signal completes");
+    let run2_result = timeout(Duration::from_secs(20), handle_two.shutdown())
+        .await
+        .expect("second consumer shuts down within timeout");
     run2_result.expect("second consumer run succeeds");
 
     let second_messages = second_batch.lock().await;

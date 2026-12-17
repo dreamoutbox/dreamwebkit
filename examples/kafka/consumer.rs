@@ -57,29 +57,25 @@ async fn main() -> Result<()> {
         "listening for Kafka messages (Ctrl-C to stop)"
     );
 
-    consumer
-        .run(
-            async {
-                let _ = signal::ctrl_c().await;
-            },
-            |message| async move {
-                let key = message
-                    .key
-                    .as_deref()
-                    .map(|bytes| String::from_utf8_lossy(bytes).into_owned());
-                let payload = String::from_utf8_lossy(&message.payload).into_owned();
-                tracing::info!(
-                    topic = message.topic,
-                    partition = message.partition,
-                    offset = message.offset,
-                    ?key,
-                    payload,
-                    "received Kafka message"
-                );
-                Ok::<(), KafkaError>(())
-            },
-        )
-        .await?;
+    let handle = consumer.run(|message| async move {
+        let key = message
+            .key
+            .as_deref()
+            .map(|bytes| String::from_utf8_lossy(bytes).into_owned());
+        let payload = String::from_utf8_lossy(&message.payload).into_owned();
+        tracing::info!(
+            topic = message.topic,
+            partition = message.partition,
+            offset = message.offset,
+            ?key,
+            payload,
+            "received Kafka message"
+        );
+        Ok::<(), KafkaError>(())
+    });
+
+    let _ = signal::ctrl_c().await;
+    handle.shutdown().await?;
 
     Ok(())
 }
